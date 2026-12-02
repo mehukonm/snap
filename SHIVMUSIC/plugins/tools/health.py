@@ -73,16 +73,6 @@ async def health_command(_, message: Message):
         getattr(ANJALI, "_started_calls", [])
     )
 
-    watchdog = getattr(
-        ANJALI,
-        "_watchdog_task",
-        None,
-    )
-
-    watchdog_ok = bool(
-        watchdog and not watchdog.done()
-    )
-
     try:
         active_chats = await get_active_chats()
         active_count = len(active_chats)
@@ -95,10 +85,6 @@ async def health_command(_, message: Message):
             (
                 "🎙️ PyTgCalls clients: "
                 f"<code>{started_calls}</code>"
-            ),
-            (
-                "🐕 Stream watchdog: "
-                f"<code>{'running' if watchdog_ok else 'stopped'}</code>"
             ),
             (
                 "🎵 Active music chats: "
