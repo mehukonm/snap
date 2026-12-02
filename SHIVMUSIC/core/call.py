@@ -62,10 +62,10 @@ def handle_asyncio_exceptions(loop, context):
     msg = context.get("exception", context.get("message"))
     msg_str = str(msg).lower()
     expected_sync_events = [
-        "groupcall_forbidden", 
-        "setvideocallstatus", 
-        "groupcall_invalid", 
-        "no active group call", 
+        "groupcall_forbidden",
+        "setvideocallstatus",
+        "groupcall_invalid",
+        "no active group call",
         "group call has already ended"
     ]
     if any(err in msg_str for err in expected_sync_events):
@@ -88,7 +88,7 @@ def get_random_img(img_list):
         if isinstance(img_list, list):
             return random.choice(img_list)
         return img_list
-    return "https://telegra.ph/file/2e3d368e77c449c287430.jpg" 
+    return "https://telegra.ph/file/2e3d368e77c449c287430.jpg"
 
 
 async def _clear_(chat_id):
@@ -128,14 +128,11 @@ class Call:
             self.userbot5 = getattr(userbot, "five", None)
             if self.userbot5:
                 self.five = PyTgCalls(self.userbot5, cache_duration=100)
-        self.custom_assistants = {} 
-        self.active_clients = {} 
+        self.custom_assistants = {}
+        self.active_clients = {}
         self._watchdog_task = None
         self._watchdog_state = {}
         self._started_calls = []
-        # chat_id -> time.monotonic() of the last time *we* left the VC / changed track.
-        # Used to ignore late "left"/"stream ended" echoes from PyTgCalls that would
-        # otherwise kill a freshly started song (assistant "bhaag jaata" bug).
         self._left_at = {}
         self._last_change = {}
         self._change_locks = {}
@@ -196,23 +193,17 @@ class Call:
             gone = kicked or "CLOSED" in status or "DISCARDED" in status or "LEFT" in status
             if not gone:
                 return
-            # Update from an assistant that is not the one serving this chat
-            # (e.g. a fallback assistant whose join attempt failed) -> ignore.
             registered = self.active_clients.get(c_id)
             if registered:
                 if not isinstance(registered, list):
                     registered = [registered]
                 if call_instance not in registered:
                     return
-            # Echo of a leave that we triggered ourselves (stop / skip / force-play).
-            # Without this a late "LEFT_CALL" kills the song that was just started.
             if not kicked and now - self._left_at.get(c_id, -1e9) < 15:
                 return
             await self.stop_stream(c_id)
 
         elif "StreamEnd" in t_name or "StreamAudioEnded" in t_name or "StreamVideoEnded" in t_name:
-            # Video streams report the end of the audio AND the video track:
-            # act on one of them only, otherwise two songs get skipped at once.
             if "VIDEO" in str(getattr(update, "stream_type", "")).upper() or "StreamVideoEnded" in t_name:
                 return
             if now - self._last_change.get(c_id, -1e9) < 3:
@@ -288,27 +279,26 @@ class Call:
         await self._restart_with_filters(chat_id, "Volume")
         try: db[int(chat_id)][0]["volume"] = get_chat_volume(chat_id)
         except Exception: pass
-
     async def _safe_change_stream(self, client, chat_id, file_path, video=False, extra_args=""):
         extra_args = self._with_eq(chat_id, extra_args)
         if not video:
             stream = MediaStream(file_path, audio_parameters=AudioQuality.HIGH, ffmpeg_parameters=extra_args)
             await client.play(chat_id, stream)
             return
-        try: 
+        try:
             stream = MediaStream(
-                file_path, 
-                audio_parameters=AudioQuality.HIGH, 
-                video_parameters=VideoQuality.HD_720p, 
+                file_path,
+                audio_parameters=AudioQuality.HIGH,
+                video_parameters=VideoQuality.HD_720p,
                 ffmpeg_parameters=extra_args
             )
             await client.play(chat_id, stream)
         except Exception as e:
             LOGGER(__name__).warning(f"720p Change Stream failed, auto-switching to 480p: {e}")
             stream = MediaStream(
-                file_path, 
-                audio_parameters=AudioQuality.HIGH, 
-                video_parameters=VideoQuality.SD_480p, 
+                file_path,
+                audio_parameters=AudioQuality.HIGH,
+                video_parameters=VideoQuality.SD_480p,
                 ffmpeg_parameters=extra_args
             )
             await client.play(chat_id, stream)
@@ -318,10 +308,10 @@ class Call:
         if not video:
             stream = MediaStream(file_path, audio_parameters=AudioQuality.HIGH, ffmpeg_parameters=extra_args)
             return await assistant_to_join.play(chat_id, stream)
-        try: 
+        try:
             stream = MediaStream(
-                file_path, 
-                audio_parameters=AudioQuality.HIGH, 
+                file_path,
+                audio_parameters=AudioQuality.HIGH,
                 video_parameters=VideoQuality.HD_720p,
                 ffmpeg_parameters=extra_args
             )
@@ -329,8 +319,8 @@ class Call:
         except Exception as e:
             LOGGER(__name__).warning(f"720p Join Call failed, auto-switching to 480p: {e}")
             stream = MediaStream(
-                file_path, 
-                audio_parameters=AudioQuality.HIGH, 
+                file_path,
+                audio_parameters=AudioQuality.HIGH,
                 video_parameters=VideoQuality.SD_480p,
                 ffmpeg_parameters=extra_args
             )
@@ -402,14 +392,14 @@ class Call:
                 try:
                     await assistant.leave_call(chat_id)
                     LOGGER(__name__).info(f"✅ Assistant left VC successfully in chat {chat_id}.")
-                except Exception as e: 
+                except Exception as e:
                     error_msg = str(e).lower()
                     ignore_list = ["no active group call", "already ended", "not in a call", "groupcall_forbidden", "groupcall_invalid"]
                     if any(ign in error_msg for ign in ignore_list):
                         LOGGER(__name__).info(f"ℹ️ Assistant State Sync: VC already closed in {chat_id}.")
                     else:
                         LOGGER(__name__).error(f"❌ Assistant failed to leave VC in {chat_id}: {e}")
-        if chat_id in self.active_clients: 
+        if chat_id in self.active_clients:
             del self.active_clients[chat_id]
 
     async def stop_stream_force(self, chat_id: int):
@@ -428,7 +418,7 @@ class Call:
                         LOGGER(__name__).info(f"ℹ️ Assistant State Sync: VC already closed in {chat_id} (Force).")
                     else:
                         LOGGER(__name__).error(f"❌ Assistant force-leave failed in {chat_id}: {e}")
-        if chat_id in self.active_clients: 
+        if chat_id in self.active_clients:
             del self.active_clients[chat_id]
         try: await _clear_(chat_id)
         except: pass
@@ -440,7 +430,6 @@ class Call:
         try: chat_id = int(chat_id)
         except: pass
         assistants = await self.get_active_clients(chat_id)
-        assistant = assistants[0] if assistants else self.one
         if str(speed) != str("1.0"):
             base = os.path.basename(file_path)
             chatdir = os.path.join(os.getcwd(), "playback", str(speed))
@@ -499,14 +488,12 @@ class Call:
         for assistant in assistants:
             try: await self._safe_change_stream(assistant, chat_id, file_path, is_video, extra_args)
             except: pass
-
-    async def autoplay_start(self, chat_id: int, original_chat_id: int, seed_title: str, seed_vidid: str = None, client: PyTgCalls = None, bot_client = None) -> bool:
+    async def autoplay_start(self, chat_id: int, original_chat_id: int, seed_title: str, seed_vidid: str = None, client: PyTgCalls = None, bot_client=None) -> bool:
         if seed_vidid:
             remember_played(chat_id, seed_vidid)
-        
-        # ✅ Safe client resolve (prevents 'Client has not been started yet')
+
         chat_client = _safe_client(bot_client or app)
-        
+
         status_msg = None
         try:
             status_msg = await chat_client.send_message(original_chat_id, "ʜσʟᴅ ση...\n\nᴅσᴡηʟσᴧᴅɪηɢ ηєxᴛ ϻєᴅɪᴧ ғʀσϻ ᴛʜє ǫυєυє.")
@@ -563,7 +550,6 @@ class Call:
         active_assistants = await self.get_active_clients(chat_id)
         assistant = client if client else (active_assistants[0] if active_assistants else self.one)
 
-        # ✅ Stream change with multi-assistant fallback if one assistant session revoked
         played_successfully = False
         all_possible_assistants = [assistant] + active_assistants + [self.one, self.two, self.three, self.four, self.five]
         for ass_candidate in all_possible_assistants:
@@ -589,15 +575,16 @@ class Call:
 
         try:
             img = await get_thumb(track["vidid"], 0, chat_client) or get_random_img(config.PLAYLIST_IMG_URL)
-            
+
             if is_clone:
                 button = panel_markup_clone(_, track["vidid"], chat_id)
             else:
                 button = stream_markup(_, chat_id)
-            
+
             sender = _safe_client(chat_client)
             try:
-                run = await send_player(sender, 
+                run = await send_player(
+                    sender,
                     chat_id=original_chat_id,
                     photo=img,
                     caption=_["stream_1"].format(
@@ -614,7 +601,8 @@ class Call:
             except Exception as e_send:
                 LOGGER(__name__).warning(f"Primary player send failed ({e_send}), falling back to app...")
                 if sender is not app:
-                    run = await send_player(app,
+                    run = await send_player(
+                        app,
                         chat_id=original_chat_id,
                         photo=img,
                         caption=_["stream_1"].format(
@@ -643,7 +631,7 @@ class Call:
         try:
             from SHIVMUSIC.cplugin.setinfo import get_log_channel
             from SHIVMUSIC.utils.database.clonedb import get_owner_id_from_db
-            
+
             c_bot_id = chat_client.me.id if getattr(chat_client, "me", None) else None
             if c_bot_id and chat_client is not app:
                 logger_id = await get_log_channel(c_bot_id)
@@ -712,7 +700,6 @@ class Call:
                 break
             except Exception as exc:
                 last_error = exc
-                # a failed attempt can emit a late "left/closed" event -> don't treat it as a real stop
                 self._mark_left(chat_id)
                 LOGGER(__name__).warning(
                     "Assistant could not join VC %s; trying another assistant: %s",
@@ -723,8 +710,6 @@ class Call:
             raise AssistantErr(
                 f"VC Error: {last_error} - (Please check if Voice Chat is turned on in the group)"
             )
-        # Register ONLY the assistant that really joined (a failed candidate used to be
-        # registered here and then got the leave/stop commands instead of the real one).
         self.active_clients[chat_id] = [assistant_to_join]
         self._last_change[chat_id] = time.monotonic()
         await add_active_chat(chat_id)
@@ -737,7 +722,6 @@ class Call:
                 if users == 1:
                     autoend[chat_id] = datetime.now() + timedelta(minutes=1)
             except: pass
-
     async def change_stream(self, client, chat_id):
         try: chat_id = int(chat_id)
         except Exception: pass
@@ -760,7 +744,7 @@ class Call:
                 loop = loop - 1
                 await set_loop(chat_id, loop)
             if popped: await auto_clean(popped)
-            if not db.get(chat_id): 
+            if not db.get(chat_id):
                 if popped and await is_autoplay_on(chat_id):
                     started = await self.autoplay_start(
                         chat_id,
@@ -772,11 +756,10 @@ class Call:
                     )
                     if started:
                         return
-                # ✨ LEAVE MESSAGE WITH SAFE SENDER
                 try:
                     bot_to_send = _safe_client(popped.get("client", app) if popped else app)
                     original_chat_id = popped.get("chat_id", chat_id) if popped else chat_id
-                    
+
                     leave_msg = (
                         "> **<tg-emoji emoji-id=\"6102493171441209843\">😲</tg-emoji> ᴏᴏᴘs! ᴛʜᴇ ᴍᴜsɪᴄ ǫᴜᴇᴜᴇ ɪs ᴇᴍᴘᴛʏ...**\n"
                         "> ****\n"
@@ -793,7 +776,7 @@ class Call:
                 await _clear_(chat_id)
                 if chat_id in self.active_clients: del self.active_clients[chat_id]
                 self._mark_left(chat_id)
-                try: await client.leave_call(chat_id) 
+                try: await client.leave_call(chat_id)
                 except: pass
                 return
         except Exception as e:
@@ -801,7 +784,7 @@ class Call:
             await _clear_(chat_id)
             if chat_id in self.active_clients: del self.active_clients[chat_id]
             self._mark_left(chat_id)
-            try: await client.leave_call(chat_id) 
+            try: await client.leave_call(chat_id)
             except: pass
             return
 
@@ -830,8 +813,8 @@ class Call:
             raw_user = db[chat_id][0].get("by")
             user = str(raw_user) if raw_user and str(raw_user).strip() else "Unknown User"
             duration_str = db[chat_id][0].get("dur", "0:00")
-            user_id = db[chat_id][0].get("user_id", 0) 
-            
+            user_id = db[chat_id][0].get("user_id", 0)
+
             try:
                 is_clone = (chat_client.me.id != app.me.id) if getattr(chat_client, "me", None) else False
                 bot_username = chat_client.me.username if getattr(chat_client, "me", None) else app.username
@@ -846,7 +829,8 @@ class Call:
                 except Exception as play_exc: return await self._play_failed(chat_id, chat_client, original_chat_id, _, play_exc)
                 button = telegram_markup(_, chat_id)
                 try:
-                    run = await send_player(chat_client, 
+                    run = await send_player(
+                        chat_client,
                         chat_id=original_chat_id, photo=get_random_img(config.STREAM_IMG_URL),
                         caption=_["stream_1"].format(f"https://t.me/{bot_username}?start=info_{videoid}", title[:23], duration_str, user),
                         reply_markup=InlineKeyboardMarkup(button)
@@ -875,7 +859,7 @@ class Call:
                 try: await self._safe_change_stream(client, chat_id, file_path, video)
                 except Exception as play_exc: return await self._play_failed(chat_id, chat_client, original_chat_id, _, play_exc)
                 img = await get_thumb(videoid, user_id, chat_client) or get_random_img(config.PLAYLIST_IMG_URL)
-                
+
                 if is_clone:
                     button = panel_markup_clone(_, videoid, chat_id)
                 else:
@@ -883,7 +867,8 @@ class Call:
                 try: await mystic.delete()
                 except: pass
                 try:
-                    run = await send_player(chat_client, 
+                    run = await send_player(
+                        chat_client,
                         chat_id=original_chat_id, photo=img,
                         caption=_["stream_1"].format(f"https://t.me/{bot_username}?start=info_{videoid}", title[:23], duration_str, user),
                         reply_markup=InlineKeyboardMarkup(button)
@@ -898,7 +883,8 @@ class Call:
                 except Exception as play_exc: return await self._play_failed(chat_id, chat_client, original_chat_id, _, play_exc)
                 button = telegram_markup(_, chat_id)
                 try:
-                    run = await send_player(chat_client, 
+                    run = await send_player(
+                        chat_client,
                         chat_id=original_chat_id, photo=get_random_img(config.STREAM_IMG_URL),
                         caption=_["stream_2"].format(user), reply_markup=InlineKeyboardMarkup(button)
                     )
@@ -914,7 +900,8 @@ class Call:
                     button = telegram_markup(_, chat_id)
                     tg_img = get_random_img(config.TELEGRAM_AUDIO_URL) if not video else get_random_img(config.TELEGRAM_VIDEO_URL)
                     try:
-                        run = await send_player(chat_client, 
+                        run = await send_player(
+                            chat_client,
                             chat_id=original_chat_id, photo=tg_img,
                             caption=_["stream_1"].format(config.SUPPORT_CHAT, title[:23], duration_str, user),
                             reply_markup=InlineKeyboardMarkup(button)
@@ -926,7 +913,8 @@ class Call:
                 elif videoid in ["soundcloud", "spotify", "apple", "jiosaavn"]:
                     button = telegram_markup(_, chat_id)
                     try:
-                        run = await send_player(chat_client, 
+                        run = await send_player(
+                            chat_client,
                             chat_id=original_chat_id, photo=get_random_img(config.SOUNCLOUD_IMG_URL),
                             caption=_["stream_1"].format(config.SUPPORT_CHAT, title[:23], duration_str, user),
                             reply_markup=InlineKeyboardMarkup(button)
@@ -937,14 +925,15 @@ class Call:
                     except: pass
                 else:
                     img = await get_thumb(videoid, user_id, chat_client) or get_random_img(config.PLAYLIST_IMG_URL)
-                    
+
                     if is_clone:
                         button = panel_markup_clone(_, videoid, chat_id)
                     else:
                         button = stream_markup(_, chat_id)
-                        
+
                     try:
-                        run = await send_player(chat_client, 
+                        run = await send_player(
+                            chat_client,
                             chat_id=original_chat_id, photo=img,
                             caption=_["stream_1"].format(f"https://t.me/{bot_username}?start=info_{videoid}", title[:23], duration_str, user),
                             reply_markup=InlineKeyboardMarkup(button)
@@ -956,103 +945,23 @@ class Call:
 
     async def ping(self):
         pings = []
-        if getattr(config, "STRING1", None): pings.append(self.one.ping)
-        if getattr(config, "STRING2", None): pings.append(self.two.ping)
-        if getattr(config, "STRING3", None): pings.append(self.three.ping)
-        if getattr(config, "STRING4", None): pings.append(self.four.ping)
-        if getattr(config, "STRING5", None): pings.append(self.five.ping)
-        return pings
-    
-    async def _recover_stalled_stream(self, chat_id: int):
-        try:
-            assistants = await self.get_active_clients(chat_id)
-            assistant = assistants[0] if assistants else self.one
-            LOGGER(__name__).warning(
-                "Stream stalled in chat %s. Advancing to next track.",
-                chat_id,
-            )
-            await asyncio.wait_for(
-                self.change_stream(assistant, chat_id),
-                timeout=60,
-            )
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            LOGGER(__name__).exception(
-                "Could not recover stalled stream in chat %s",
-                chat_id,
-            )
-
-    async def _stream_watchdog(self):
-        interval = config.STREAM_WATCHDOG_INTERVAL
-        timeout = config.STREAM_WATCHDOG_TIMEOUT
-        while True:
-            await asyncio.sleep(interval)
+        for client in (self.one, self.two, self.three, self.four, self.five):
+            if not client:
+                continue
             try:
-                active_chats = await get_active_chats()
-                active_ids = set()
-                for raw_chat_id in active_chats:
-                    chat_id = int(raw_chat_id)
-                    active_ids.add(chat_id)
-                    if not await is_music_playing(chat_id):
-                        self._watchdog_state.pop(chat_id, None)
-                        continue
-                    playing = db.get(chat_id)
-                    if not playing:
-                        self._watchdog_state.pop(chat_id, None)
-                        continue
-                    current = playing[0]
-                    try:
-                        total = int(current.get("seconds", 0) or 0)
-                    except Exception:
-                        total = 0
-                    queued_file = str(current.get("file", ""))
-                    if (
-                        total <= 0
-                        or "live_" in queued_file
-                        or "index_" in queued_file
-                        or str(current.get("dur", "")).lower() in ("live", "unknown", "0")
-                    ):
-                        # seeker never advances "played" for these -> would look stuck forever
-                        self._watchdog_state.pop(chat_id, None)
-                        continue
-                    played = int(
-                        current.get("played", 0) or 0
-                    )
-                    track_id = (
-                        id(current),
-                        str(current.get("vidid")),
-                        str(current.get("file")),
-                    )
-                    now = time.monotonic()
-                    previous = self._watchdog_state.get(chat_id)
-                    if (
-                        previous is None
-                        or previous["track_id"] != track_id
-                        or played > previous["played"]
-                    ):
-                        self._watchdog_state[chat_id] = {
-                            "track_id": track_id,
-                            "played": played,
-                            "checked_at": now,
-                        }
-                        continue
-                    if now - previous["checked_at"] >= timeout:
-                        self._watchdog_state[chat_id] = {
-                            "track_id": track_id,
-                            "played": played,
-                            "checked_at": now,
-                        }
-                        await self._recover_stalled_stream(chat_id)
-                for chat_id in set(self._watchdog_state) - active_ids:
-                    self._watchdog_state.pop(chat_id, None)
-            except asyncio.CancelledError:
-                raise
+                p = getattr(client, "ping", None)
+                if callable(p):
+                    p = p()
+                if asyncio.iscoroutine(p):
+                    p = await p
+                if p is not None:
+                    pings.append(float(p))
             except Exception:
-                LOGGER(__name__).exception(
-                    "Stream watchdog loop failed"
-                )
-                
+                pass
+        if not pings:
+            return "0.0"
+        return str(round(sum(pings) / len(pings), 3))
+
     async def start(self):
         LOGGER(__name__).info("Starting PyTgCalls Client...\n")
         for client in [self.one, self.two, self.three, self.four, self.five]:
@@ -1063,24 +972,11 @@ class Call:
                 self._started_calls.append(client)
             except Exception:
                 LOGGER(__name__).exception("Failed to start one PyTgCalls assistant")
-        
+
         if not self._started_calls:
             raise RuntimeError("No PyTgCalls assistant could be started")
-            
-        self._watchdog_task = asyncio.create_task(
-            self._stream_watchdog(),
-            name="shivmusic-stream-watchdog",
-        )
 
     async def stop(self):
-        if self._watchdog_task:
-            self._watchdog_task.cancel()
-            try:
-                await self._watchdog_task
-            except asyncio.CancelledError:
-                pass
-            self._watchdog_task = None
-            
         for client in reversed(self._started_calls):
             try:
                 await client.stop()
