@@ -1,13 +1,14 @@
 import html
 import logging
+import random
+import time
 from datetime import datetime
 
-from pyrogram import Client, filters, enums
-from pyrogram.enums import ParseMode, ButtonStyle
-from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ChatMemberUpdated
-import random
+from pyrogram import Client, enums, filters
+from pyrogram.enums import ButtonStyle, ParseMode
+from pyrogram.types import ChatMemberUpdated, InlineKeyboardButton, InlineKeyboardMarkup
 
-# Make sure config se LOGGER_2_ID import ho raha hai
+from config import LOGGER_2_ID, LOGGER_ID
 from SHIVMUSIC import app
 from SHIVMUSIC.core.mongo import mongodb
 from SHIVMUSIC.utils.database import (
@@ -15,35 +16,100 @@ from SHIVMUSIC.utils.database import (
     delete_served_chat,
     is_on_off,
 )
-from config import LOGGER_ID, LOGGER_2_ID
 
-# 🔥 PREMIUM EMOJIS LIST 🔥
 PREMIUM_EMOJIS = [
-    "5422831825178206894", 
+    "5422831825178206894",
     "5368324170673489600",
     "5206607081334906820",
-    "5206380668048496464"
+    "5206380668048496464",
 ]
 
 daily_statsdb = mongodb["daily_stats"]
 LOGGER = logging.getLogger(__name__)
+
+# 1-hour cache to prevent Telegram FloodWait & lag on repeated plays
+_CACHE_TTL = 3600
+_OWNER_CACHE = {}
+_MEMBERS_CACHE = {}
+_LINK_CACHE = {}
+_CHAT_CACHE = {}
+
+
+def _get_cached(store, key):
+    item = store.get(key)
+    if item and (time.monotonic() - item[0]) < _CACHE_TTL:
+        return True, item[1]
+    return False, None
+
+
+def _set_cached(store, key, value):
+    if len(store) > 2000:
+        store.clear()
+    store[key] = (time.monotonic(), value)
+    return value
 
 
 def _html(value):
     """Escape dynamic plain text before inserting it into Telegram HTML."""
     return html.escape(str(value or ""), quote=True)
 
-# ====================================================
-# HELPER FUNCTION: To Fetch Group Owner
-# ====================================================
+
+async def _get_bot_me(client):
+    me = getattr(client, "me", None)
+    if me:
+        return me
+    return await client.get_me()
+
+
 async def get_owner(client, chat_id):
+    hit, cached = _get_cached(_OWNER_CACHE, chat_id)
+    if hit:
+        return cached
     try:
-        async for member in client.get_chat_members(chat_id, filter=enums.ChatMembersFilter.ADMINISTRATORS):
-            if member.status == enums.ChatMemberStatus.OWNER:
-                return member.user.mention
-    except:
+        async for member in client.get_chat_members(
+            chat_id, filter=enums.ChatMembersFilter.ADMINISTRATORS
+        ):
+            if member.status == enums.ChatMemberStatus.OWNER and member.user:
+                return _set_cached(_OWNER_CACHE, chat_id, member.user.mention)
+    except Exception:
         pass
-    return "Unknown"
+    return _set_cached(_OWNER_CACHE, chat_id, "Unknown")
+
+
+async def _get_members_count(client, chat_id):
+    hit, cached = _get_cached(_MEMBERS_CACHE, chat_id)
+    if hit:
+        return cached
+    try:
+        count = await client.get_chat_members_count(chat_id)
+        return _set_cached(_MEMBERS_CACHE, chat_id, count)
+    except Exception:
+        return "Unknown"
+
+
+async def _get_chat_link(client, chat_id, username=None):
+    if username:
+        return f"https://t.me/{username}"
+    hit, cached = _get_cached(_LINK_CACHE, chat_id)
+    if hit:
+        return cached
+    try:
+        link = await client.export_chat_invite_link(chat_id)
+        return _set_cached(_LINK_CACHE, chat_id, link)
+    except Exception:
+        return _set_cached(_LINK_CACHE, chat_id, None)
+
+
+async def _get_chat_info(client, chat_id):
+    hit, cached = _get_cached(_CHAT_CACHE, chat_id)
+    if hit:
+        return cached
+    try:
+        chat = await client.get_chat(chat_id)
+        info = (chat.title or str(chat_id), getattr(chat, "username", None))
+        return _set_cached(_CHAT_CACHE, chat_id, info)
+    except Exception:
+        return str(chat_id), None
 
 
 # ====================================================
@@ -53,24 +119,12 @@ async def play_logs(message, streamtype):
     if await is_on_off(2):
         try:
             query = (message.text or "").split(None, 1)[1]
-        except:
+        except Exception:
             query = "Link/File or Reply"
 
-        try:
-            members_count = await app.get_chat_members_count(message.chat.id)
-        except:
-            members_count = "Unknown"
-            
+        members_count = await _get_members_count(app, message.chat.id)
         owner = await get_owner(app, message.chat.id)
-
-        chat_link = None
-        if message.chat.username:
-            chat_link = f"https://t.me/{message.chat.username}"
-        else:
-            try:
-                chat_link = await app.export_chat_invite_link(message.chat.id)
-            except:
-                pass
+        chat_link = await _get_chat_link(app, message.chat.id, message.chat.username)
 
         logger_text = f"""
 <blockquote><b>{app.mention} ᴘʟᴀʏ ʟᴏɢ</b>
@@ -83,9 +137,18 @@ async def play_logs(message, streamtype):
 """
         buttons = []
         if chat_link:
-            buttons.append([InlineKeyboardButton("ɢʀᴏᴜᴘ ʟɪɴᴋ", url=chat_link, style=ButtonStyle.PRIMARY, icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS))])
+            buttons.append(
+                [
+                    InlineKeyboardButton(
+                        "ɢʀᴏᴜᴘ ʟɪɴᴋ",
+                        url=chat_link,
+                        style=ButtonStyle.PRIMARY,
+                        icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS),
+                    )
+                ]
+            )
         buttons.append([InlineKeyboardButton("sᴜᴘᴘᴏʀᴛ", url="https://t.me/betabot_support")])
-        
+
         reply_markup = InlineKeyboardMarkup(buttons)
 
         if message.chat.id != LOGGER_ID:
@@ -95,11 +158,10 @@ async def play_logs(message, streamtype):
                     text=logger_text,
                     parse_mode=ParseMode.HTML,
                     disable_web_page_preview=True,
-                    reply_markup=reply_markup
+                    reply_markup=reply_markup,
                 )
-            except:
+            except Exception:
                 pass
-        return
 
 
 # ====================================================
@@ -115,14 +177,10 @@ async def autoplay_logs(client, chat_id, title):
     except Exception:
         pass
     sender = client or app
+    chat_title, chat_username = await _get_chat_info(sender, chat_id)
+    chat_link = f"https://t.me/{chat_username}" if chat_username else None
     try:
-        chat = await sender.get_chat(chat_id)
-        chat_title = html.escape(chat.title or str(chat_id))
-        chat_link = f"https://t.me/{chat.username}" if getattr(chat, "username", None) else None
-    except Exception:
-        chat_title, chat_link = str(chat_id), None
-    try:
-        me = getattr(sender, "me", None) or await sender.get_me()
+        me = await _get_bot_me(sender)
         bot_label = f"@{me.username}" if me and me.username else app.mention
     except Exception:
         bot_label = app.mention
@@ -152,10 +210,10 @@ async def autoplay_logs(client, chat_id, title):
 # CLONE BOT PLAY LOGS
 # ====================================================
 async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamtype):
-    bot = await client.get_me()
+    bot = await _get_bot_me(client)
     try:
         query = (message.text or "").split(None, 1)[1]
-    except:
+    except Exception:
         query = "Link/File or Reply"
 
     if clone_logger_id:
@@ -165,7 +223,7 @@ async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamty
 <b>• ʀᴇǫᴜᴇsᴛ ʙʏ :</b> {message.from_user.mention}
 <b>• ǫᴜᴇʀʏ :</b> {_html(query)}
 <b>• ᴄʜᴀᴛ :</b> {_html(message.chat.title)} [<code>{message.chat.id}</code>]
-"""     
+"""
         owner_reply_markup = InlineKeyboardMarkup(
             [[InlineKeyboardButton("sᴜᴘᴘᴏʀᴛ", url="https://t.me/betabot_support")]]
         )
@@ -177,27 +235,15 @@ async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamty
                     text=owner_log_text,
                     parse_mode=ParseMode.HTML,
                     disable_web_page_preview=True,
-                    reply_markup=owner_reply_markup
+                    reply_markup=owner_reply_markup,
                 )
             except Exception as e:
                 print(f"[ERROR] Sending to Clone Owner Log Failed: {e}")
 
     if LOGGER_ID:
-        try:
-            members_count = await client.get_chat_members_count(message.chat.id)
-        except:
-            members_count = "Unknown"
-            
-        owner = await get_owner(client, message.chat.id)
-
-        chat_link = None
-        if message.chat.username:
-            chat_link = f"https://t.me/{message.chat.username}"
-        else:
-            try:
-                chat_link = await client.export_chat_invite_link(message.chat.id)
-            except:
-                pass
+        members_count = await _get_members_count(app, message.chat.id)
+        owner = await get_owner(app, message.chat.id)
+        chat_link = await _get_chat_link(client, message.chat.id, message.chat.username)
 
         admin_log_text = f"""
 <blockquote><b>🤖 ᴄʟᴏɴᴇ ʙᴏᴛ ʟᴏɢ : @{bot.username}</b>
@@ -210,9 +256,18 @@ async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamty
 """
         buttons = []
         if chat_link:
-            buttons.append([InlineKeyboardButton("ɢʀᴏᴜᴘ ʟɪɴᴋ", url=chat_link, style=ButtonStyle.PRIMARY, icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS))])
+            buttons.append(
+                [
+                    InlineKeyboardButton(
+                        "ɢʀᴏᴜᴘ ʟɪɴᴋ",
+                        url=chat_link,
+                        style=ButtonStyle.PRIMARY,
+                        icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS),
+                    )
+                ]
+            )
         buttons.append([InlineKeyboardButton("sᴜᴘᴘᴏʀᴛ", url="https://t.me/betabot_support")])
-        
+
         reply_markup = InlineKeyboardMarkup(buttons)
 
         try:
@@ -221,7 +276,7 @@ async def clone_bot_logs(client, message, bot_mention, clone_logger_id, streamty
                 text=admin_log_text,
                 parse_mode=ParseMode.HTML,
                 disable_web_page_preview=True,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
         except Exception as e:
             print(f"[ERROR] Sending to Main Admin Log Failed: {e}")
@@ -247,7 +302,6 @@ def _is_join_status(status):
 
 
 def _is_leave_status(status):
-    # Kurigram/Pyrogram have used both ``kicked`` and ``banned`` names.
     return status in {"left", "kicked", "banned"}
 
 
@@ -262,8 +316,6 @@ async def _record_daily_activity(action: str, chat_id: int) -> None:
     try:
         old_stats = await daily_statsdb.find_one({"date": today}) or {}
 
-        # 🟢 FIX: Removed conflicting fields from $setOnInsert
-        # $addToSet will automatically create the array if it doesn't exist!
         update = {
             "$setOnInsert": {
                 "date": today,
@@ -273,7 +325,6 @@ async def _record_daily_activity(action: str, chat_id: int) -> None:
             },
         }
 
-        # Preserve old $inc-based counters that may already exist today.
         if action in old_stats and isinstance(old_stats.get(action), int):
             update["$set"] = {
                 f"legacy_{action}": old_stats[action]
@@ -285,22 +336,19 @@ async def _record_daily_activity(action: str, chat_id: int) -> None:
             upsert=True,
         )
     except Exception:
-        # Stats failure must not stop group add/remove logging.
         LOGGER.warning(
             "Could not update daily group statistics",
             exc_info=True,
         )
 
+
 @app.on_chat_member_updated(filters.group, group=1)
 async def auto_group_logger(client: Client, message: ChatMemberUpdated):
     try:
-        bot = await client.get_me()
+        bot = await _get_bot_me(client)
 
         old_member = getattr(message, "old_chat_member", None)
         new_member = getattr(message, "new_chat_member", None)
-        # On a leave/kick Telegram reports the bot in old_chat_member. On an
-        # add it reports it in new_chat_member. Checking both fixes the old
-        # implementation which could never log removals reliably.
         member = new_member if _member_user_id(new_member) == bot.id else old_member
         if _member_user_id(member) != bot.id:
             return
@@ -311,15 +359,12 @@ async def auto_group_logger(client: Client, message: ChatMemberUpdated):
         was_removed = _is_leave_status(new_status) and not _is_leave_status(old_status)
         if not (was_added or was_removed):
             return
-        
+
         chat = message.chat
         action_by = message.from_user
 
         if was_added:
             await _record_daily_activity("added", chat.id)
-            # The welcome handler also performs this operation, but the
-            # database helper is idempotent and this keeps BData correct even
-            # if the welcome handler was skipped.
             try:
                 await add_served_chat(chat.id)
             except Exception:
@@ -331,44 +376,29 @@ async def auto_group_logger(client: Client, message: ChatMemberUpdated):
             except Exception:
                 LOGGER.warning("Could not remove departed chat", exc_info=True)
 
-        # This handler belongs to the main app. Clone handlers use their own
-        # plugin instance and their own logger below.
         target_logger = LOGGER_ID
         if not target_logger:
             return
-        
-        try:
-            members_count = await client.get_chat_members_count(chat.id)
-        except:
-            members_count = "Unknown"
 
+        members_count = await _get_members_count(client, chat.id)
         owner = await get_owner(client, chat.id)
         action_by_mention = action_by.mention if action_by else "<b>Unknown User</b>"
         bot_details = app.mention
         chat_title = html.escape(chat.title or "Unknown", quote=True)
-        
-        # Image URL
+
         log_image = "https://files.catbox.moe/10zwqs.jpg"
 
-        # Group Link Fetching Logic for Button
         chat_link = None
         if chat.username:
             chat_link = f"https://t.me/{chat.username}"
         elif new_status in {"administrator", "owner"}:
-            try:
-                chat_link = await client.export_chat_invite_link(chat.id)
-            except:
-                pass
+            chat_link = await _get_chat_link(client, chat.id)
 
-        # Button Setup
         reply_markup = None
         if chat_link:
-            buttons = [
-                [InlineKeyboardButton("🔗 ɢʀᴏᴜᴘ ʟɪɴᴋ", url=chat_link)]
-            ]
+            buttons = [[InlineKeyboardButton("🔗 ɢʀᴏᴜᴘ ʟɪɴᴋ", url=chat_link)]]
             reply_markup = InlineKeyboardMarkup(buttons)
 
-        # 🟢 CONDITION 1: Added to Group
         if was_added:
             log_caption = f"""
 #Added
@@ -385,10 +415,9 @@ async def auto_group_logger(client: Client, message: ChatMemberUpdated):
                 photo=log_image,
                 caption=log_caption,
                 parse_mode=ParseMode.HTML,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
 
-        # 🔴 CONDITION 2: Removed from Group
         elif was_removed:
             log_caption = f"""
 #Removed
@@ -405,49 +434,30 @@ async def auto_group_logger(client: Client, message: ChatMemberUpdated):
                 photo=log_image,
                 caption=log_caption,
                 parse_mode=ParseMode.HTML,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
 
-    except Exception as e:
+    except Exception:
         LOGGER.error("Auto Group Logger Failed", exc_info=True)
 
 
 # ====================================================
-# AUTOPLAY LOGS 
+# AUTOPLAY LOGS
 # ====================================================
 async def autoplay_log(client, chat_id, query, vibe="Unknown", is_clone=False, clone_logger_id=None):
     if not await is_on_off(2):
         return
-        
+
     try:
-        bot = await client.get_me()
+        bot = await _get_bot_me(client)
         bot_mention = bot.mention
-    except:
+    except Exception:
         return
 
-    try:
-        chat = await client.get_chat(chat_id)
-        chat_title = chat.title
-        chat_username = chat.username
-    except:
-        chat_title = "Unknown Chat"
-        chat_username = None
-
-    try:
-        members_count = await client.get_chat_members_count(chat_id)
-    except:
-        members_count = "Unknown"
-        
-    owner = await get_owner(client, chat_id)
-
-    chat_link = None
-    if chat_username:
-        chat_link = f"https://t.me/{chat_username}"
-    else:
-        try:
-            chat_link = await client.export_chat_invite_link(chat_id)
-        except:
-            pass
+    chat_title, chat_username = await _get_chat_info(client, chat_id)
+    members_count = await _get_members_count(app, chat_id)
+    owner = await get_owner(app, chat_id)
+    chat_link = await _get_chat_link(client, chat_id, chat_username)
 
     if is_clone and clone_logger_id:
         owner_autoplay_text = f"""
@@ -469,7 +479,7 @@ async def autoplay_log(client, chat_id, query, vibe="Unknown", is_clone=False, c
                     text=owner_autoplay_text,
                     parse_mode=ParseMode.HTML,
                     disable_web_page_preview=True,
-                    reply_markup=owner_reply_markup
+                    reply_markup=owner_reply_markup,
                 )
             except Exception as e:
                 print(f"[ERROR] Sending to Clone Owner Autoplay Log Failed: {e}")
@@ -491,9 +501,18 @@ async def autoplay_log(client, chat_id, query, vibe="Unknown", is_clone=False, c
 """
     buttons = []
     if chat_link:
-        buttons.append([InlineKeyboardButton("ɢʀᴏᴜᴘ ʟɪɴᴋ", url=chat_link, style=ButtonStyle.SUCCESS, icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS))])
+        buttons.append(
+            [
+                InlineKeyboardButton(
+                    "ɢʀᴏᴜᴘ ʟɪɴᴋ",
+                    url=chat_link,
+                    style=ButtonStyle.SUCCESS,
+                    icon_custom_emoji_id=random.choice(PREMIUM_EMOJIS),
+                )
+            ]
+        )
     buttons.append([InlineKeyboardButton("sᴜᴘᴘᴏʀᴛ", url="https://t.me/betabot_support")])
-    
+
     reply_markup = InlineKeyboardMarkup(buttons)
 
     if chat_id != LOGGER_ID:
@@ -503,7 +522,7 @@ async def autoplay_log(client, chat_id, query, vibe="Unknown", is_clone=False, c
                 text=logger_text,
                 parse_mode=ParseMode.HTML,
                 disable_web_page_preview=True,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
         except Exception as e:
             print(f"[ERROR] Sending Autoplay Log Failed: {e}")
