@@ -173,7 +173,7 @@ queue_6: "<blockquote><b>🕚 المدة :</b> مدة البث غير معروف
 queue_7: "\n<b>انقر على الزر أدناه للحصول على قائمة الانتظار بالكامل.</b>"
 queue_8: "<blockquote expandable><b>مشغل {0}</b>\n\n🎄 <b>يتم البث حاليًا لـ :</b> {1}\n\n🔗 <b>نوع البث :</b> {2}\n🥀 <b>طلب بواسطة :</b> {3}\n{4}</blockquote>"
 
-stream_1: "<blockquote><b>❖ بدأ البث ❖</b>\n\n<b>❍ العنوان :</b> <a href={0}>{1}</a>\n<b>❍ المدة :</b> {2} دقيقة\u2063</blockquote>"
+stream_1: "<blockquote><b>❖ بدأ البث ❖</b>\n\n<b>❍ العنوان :</b> <a href={0}>{1}</a>\n<b>❍ المدة :</b> {2} دقيقة\n<b>❍ طلب بواسطة :</b> {3}</blockquote>"
 stream_2: "<blockquote><b>❖ بدأ البث ❖</b>\n\n<b>❍ نوع البث :</b> بث مباشر [الرابط]\n<b>❍ طلب بواسطة :</b> {0}</blockquote>"
 
 CLOSE_BUTTON: "إغلاق"
@@ -319,12 +319,13 @@ gban_10: "<blockquote><b>» ɴᴏ ᴏɴᴇ ɪs ɢʟᴏʙᴀʟʟʏ ʙᴀɴɴᴇ�
 gban_11: "<blockquote><b>» ғᴇᴛᴄʜɪɴɢ ɢʙᴀɴɴᴇᴅ ᴜsᴇʀs ʟɪsᴛ...</b></blockquote>"
 gban_12: "<blockquote><b>❍ ɢʟᴏʙᴀʟʟʏ ʙᴀɴɴᴇᴅ ᴜsᴇʀs :</b>\n\n</blockquote>"
 
-# New Clone !
-BOT_DESC: "<blockquote><b>تريد بوتاً مثل هذا؟ استنسخه الآن! ✅</b>\n\nقم بزيارة : @clonymusicbot للبدء!\n\n - التحديثات : @https://t.me/+Qzy2vnoy3g00OTE1\n - المالك : @mvtyy</blockquote>"
+# Clone msg from cloned bot
+
+# ---- clone system strings ----
+BOT_DESC: "<blockquote><b>تريد بوتاً مثل هذا؟ استنسخه الآن! ✅</b>\n\nقم بزيارة : @clone_MUSICrobot للبدء!\n\n - التحديثات : @betabot_hub\n - المالك : @clone_MUSICrobot</blockquote>"
 C_B_1: "ميزات الاستنساخ"
 C_B_2: "المالك"
 C_B_3: "أنشئ بوتك الخاص"
-
 C_B_H_0: "<blockquote><b>لقد قمت بالفعل باستنساخ بوت!</b></blockquote>"
 C_B_H_1: "<blockquote><b>قم بإرسال توكن البوت بعد الأمر /clone من @Botfather.</b>\n\n<b>مثال :</b> <code>/clone ألصق_توكن_البوت_هنا</code></blockquote>"
 C_B_H_2: "<blockquote><b>يرجى الانتظار بينما أقوم بمعالجة توكن البوت.</b></blockquote>"
@@ -332,7 +333,7 @@ C_B_H_3: "<blockquote><b>لقد قدمت توكن بوت غير صالح. يرج
 C_B_H_4: "<blockquote><b>تتم معالجة عدد كبير جدًا من عمليات الاستنساخ في الوقت الحالي. يرجى الانتظار لمدة 10 دقائق والمحاولة مرة أخرى.</b></blockquote>"
 C_B_H_5: "<blockquote><b>بدأت عملية الاستنساخ. يرجى الانتظار حتى يبدأ البوت.</b></blockquote>"
 C_B_H_6: "<blockquote><b>تم استنساخ البوت @{0} وبدء تشغيله بنجاح ✅.</b>\n<b>لحذف النسخة المستنسخة :</b> <code>/rmbot</code></blockquote>"
-C_B_H_7: "<blockquote>⚠️ <b>خطأ :</b>\n\n<code>{e}</code>\n\n<b>يرجى إعادة توجيه هذه الرسالة إلى @mvtyy للحصول على المساعدة</b></blockquote>"
+C_B_H_7: "<blockquote>⚠️ <b>خطأ :</b>\n\n<code>{e}</code>\n\n<b>يرجى إعادة توجيه هذه الرسالة إلى @betabot_support للحصول على المساعدة</b></blockquote>"
 C_B_H_8: "<blockquote><b>قدم توكن البوت / اسم المستخدم بعد أمر /rmbot</b>\n\n<b>مثال :</b> <code>/rmbot ألصق_توكن_البوت_هنا</code></blockquote>"
 C_B_H_9: "<blockquote><b>جاري معالجة توكن البوت...</b></blockquote>"
 C_B_H_10: "<blockquote><b>🤖 تم فصل البوت المستنسخ الخاص بك عن الخادم الخاص بي ☠️</b>\n<b>للاستنساخ : /clone</b></blockquote>"
@@ -342,27 +343,18 @@ C_B_H_13: "<blockquote><b>لم يتم استنساخ أي بوتات بعد.</b>
 C_B_H_14: "<blockquote><b>جاري حذف جميع البوتات المستنسخة...</b></blockquote>"
 C_B_H_15: "<blockquote><b>تم حذف جميع البوتات المستنسخة بنجاح.</b></blockquote>"
 C_B_H_16: "<blockquote><b>لم تقم باستنساخ أي بوتات بعد.</b></blockquote>"
-
-c_start_2: "<blockquote expandable><b>مرحباً، {0}</b>\n<b>أنا {1}،</b>\n\n<b>نسخة مستنسخة من [{2}]({3})!</b>\n<b>إذا كنت تريد بوتك المستنسخ الخاص، قم بزيارة [{4}]({5}) واستخدم الأمر /clone!</b>\n\n┏━━━━━━━━━━━━━━━━━⧫\n┠ ◆ <b>المطور :</b> [𝚴 𝐎 𝐁 𝚰 𝐓 𝚲](https://t.me/mvtyy)\n┠ ◆ <b>التحديثات :</b> [اضغط هنا]({6})\n┠ ◆ <b>الدعم :</b> [اضغط هنا]({7})\n┗━━━━━━━━━━━━━━━━━⧫\n\n<b>๏ انقر على زر المساعدة للحصول على معلومات حول وحداتي وأوامري.</b>\n\n<b>“تريد بوت الموسيقى المخصص الخاص بك؟ فقط تواصل مع [المطور](https://t.me/mvtyy) للتفاصيل!”</b></blockquote>"
-
-c_brod_1: "<blockquote><b>» يحتاج البوت الخاص بك إلى اشتراك مميز لاستخدام</b> <code>/broadcast</code>\n\n <b>انضم إلى [دعم نوبيتا]({0}) أو راسل @mvtyy لمزيد من التفاصيل وابدأ!</b></blockquote>"
-
-NOT_C_OWNER: "<blockquote><b>» ليس لديك الصلاحية لاستخدام هذا الأمر</b>\n\n <b>انضم إلى [دعم نوبيتا]({0}) أو راسل @mvtyy لمزيد من التفاصيل!</b></blockquote>"
-
-# Premium Msgs
+c_start_2: "<blockquote expandable><b>مرحباً، {0}</b>\n<b>أنا {1}،</b>\n\n<b>نسخة مستنسخة من [{2}]({3})!</b>\n<b>إذا كنت تريد بوتك المستنسخ الخاص، قم بزيارة [{4}]({5}) واستخدم الأمر /clone!</b>\n\n┏━━━━━━━━━━━━━━━━━⧫\n┠ ◆ <b>المطور :</b> [𝚴 𝐎 𝐁 𝚰 𝐓 𝚲](https://t.me/clone_MUSICrobot)\n┠ ◆ <b>التحديثات :</b> [اضغط هنا]({6})\n┠ ◆ <b>الدعم :</b> [اضغط هنا]({7})\n┗━━━━━━━━━━━━━━━━━⧫\n\n<b>๏ انقر على زر المساعدة للحصول على معلومات حول وحداتي وأوامري.</b>\n\n<b>“تريد بوت الموسيقى المخصص الخاص بك؟ فقط تواصل مع [المطور](https://t.me/clone_MUSICrobot) للتفاصيل!”</b></blockquote>"
+c_brod_1: "<blockquote><b>» يحتاج البوت الخاص بك إلى اشتراك مميز لاستخدام</b> <code>/broadcast</code>\n\n <b>انضم إلى [دعم نوبيتا]({0}) أو راسل @betabot_support لمزيد من التفاصيل وابدأ!</b></blockquote>"
+NOT_C_OWNER: "<blockquote><b>» ليس لديك الصلاحية لاستخدام هذا الأمر</b>\n\n <b>انضم إلى [دعم نوبيتا]({0}) أو راسل @betabot_support لمزيد من التفاصيل!</b></blockquote>"
 C_B_P_1: "<blockquote><b>لم يتم العثور على معرف البوت!</b></blockquote>"
 C_B_P_2: "<blockquote><b>لم يتم العثور على اشتراك مميز!</b></blockquote>"
 C_B_P_3: "Test"
 C_B_P_4: "Test"
 C_B_P_5: "Test"
-
-# Premium Info
 C_P_I_1: "<blockquote><b>الاستخدام :</b> <code>/setsupport <اسم_مستخدم_الدردشة></code>\n\n<b>ملاحظة :</b> لا تقم بتضمين الرمز <code>@</code> في اسم مستخدم الدردشة.</blockquote>"
 C_P_I_2: "<blockquote><b>الاستخدام :</b> <code>/setchannel <اسم_مستخدم_القناة></code>\n\n<b>ملاحظة :</b> لا تقم بتضمين الرمز <code>@</code> في اسم مستخدم القناة.</blockquote>"
 C_P_I_3: "<blockquote><b>تم تعيين دردشة الدعم بنجاح إلى</b> @{0}</blockquote>"
 C_P_I_4: "<blockquote><b>تم تعيين قناة الدعم بنجاح إلى</b> @{0}</blockquote>"
 C_P_I_5: "<blockquote><b>فشل في تحديث دردشة الدعم.</b></blockquote>"
 C_P_I_6: "<blockquote><b>فشل في تحديث قناة الدعم.</b></blockquote>"
-
-# Clone msg from cloned bot
-NO_CLONE_MSG: "<blockquote><b>لإنشاء نسخة البوت الخاصة بك، استخدم البوت الأصلي @clonymusicbot. ببساطة اذهب إلى هناك وابدأ الاستنساخ!</b></blockquote>"
+NO_CLONE_MSG: "<blockquote><b>لإنشاء نسخة البوت الخاصة بك، استخدم البوت الأصلي @clone_MUSICrobot. ببساطة اذهب إلى هناك وابدأ الاستنساخ!</b></blockquote>"

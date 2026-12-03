@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHON_BIN="${PYTHON_BIN:-python3.12}"
+PYTHON_BIN="${PYTHON_BIN:-python3.11}"
 
 if [[ "${EUID}" -ne 0 ]]; then
   SUDO="sudo"
@@ -11,7 +11,7 @@ else
 fi
 
 if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
-  echo "Missing ${PYTHON_BIN}. Install Python 3.12 and python3.12-venv first."
+  echo "Missing ${PYTHON_BIN}. Install Python 3.11 and python3.11-venv first."
   exit 1
 fi
 
@@ -43,5 +43,5 @@ fi
 
 echo
 echo "Installation complete."
-echo "Start once with: ${APP_DIR}/.venv/bin/python -m SHIVMUSIC"
+echo "Start once with: ${APP_DIR}/.venv/bin/python -m MahiMusic"
 echo "Do not run a second copy of the bot while systemd or another shell loop is active."

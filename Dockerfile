@@ -1,12 +1,12 @@
-FROM python:3.12-slim-bookworm
+FROM python:3.11.3-slim-bullseye
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    git \
-    ffmpeg \
-    gcc \
-    python3-dev \
-    && rm -rf /var/lib/apt/lists/*
+# Debian 11 (bullseye) is EOL: its security repo now 404s on deb.debian.org,
+# so point apt at the archive mirror. python3-dev is not needed.
+RUN sed -i 's|deb.debian.org/debian-security|archive.debian.org/debian-security|g; s|security.debian.org/debian-security|archive.debian.org/debian-security|g; s|deb.debian.org/debian|archive.debian.org/debian|g; /bullseye-updates/d' /etc/apt/sources.list && \
+    echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends ffmpeg gcc && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY . /app/
 WORKDIR /app/
@@ -14,6 +14,4 @@ WORKDIR /app/
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools && \
     python -m pip install --no-cache-dir -r requirements.txt
 
-RUN chmod +x /app/start
-
-CMD ["bash", "/app/start"]
+CMD ["python", "-m", "MahiMusic"]

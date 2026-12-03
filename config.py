@@ -1,66 +1,69 @@
 import re
 from os import getenv
 from dotenv import load_dotenv
-from pyrogram import filters
+from ftmgram import filters
 
 load_dotenv()
 
+# --- tolerant env reading: strips stray quotes / ':"' that people leave when editing .env ---
+import os as _os
+for _k, _v in list(_os.environ.items()):
+    if isinstance(_v, str) and _v != _v.strip():
+        _os.environ[_k] = _v.strip()
+    if _k.endswith("_IMG_URL") and isinstance(_v, str):
+        _os.environ[_k] = _v.strip().strip("'\"").rstrip(":").strip("'\"")
 
-def _env_int(name: str, default: int = 0) -> int:
-    """Read integer settings without crashing the bot on an empty env value."""
-    try:
-        value = getenv(name)
-        return int(value) if value not in (None, "") else default
-    except (TypeError, ValueError):
-        return default
+API_ID = int(getenv("API_ID", "0"))
+API_HASH = getenv("API_HASH")
 
-
-def _env_str(name: str, default=None):
-    """Read a string setting and drop stray spaces/newlines/quotes that are
-    easy to paste into Heroku config vars and that break Telegram login."""
-    value = getenv(name, default)
-    if isinstance(value, str):
-        value = value.strip().strip("\"'").strip()
-    return value
-
-
-API_ID = _env_int("API_ID", 0)
-API_HASH = _env_str("API_HASH")
-
-BOT_TOKEN = _env_str("BOT_TOKEN")
+BOT_TOKEN = getenv("BOT_TOKEN")
 BOT_ID = getenv("BOT_ID")
 
 OWNER_USERNAME = getenv("OWNER_USERNAME", "")
 BOT_USERNAME = getenv("BOT_USERNAME", "")
 BOT_NAME = getenv("BOT_NAME", "")
 ASSUSERNAME = getenv("ASSUSERNAME", "")
-BOT_LINK = getenv("BOT_LINK", "https://t.me/REDWINE_MUSICROBOT")
+BOT_LINK = getenv("BOT_LINK", "https://t.me/clone_MUSICrobot")
 
-MONGO_DB_URI = _env_str("MONGO_DB_URI")
+MONGO_DB_URI = getenv("MONGO_DB_URI")
+
+# ✅ JioSaavn Working API Added Here
+JIOSAAVN_API = getenv("JIOSAAVN_API", "https://saavn.me/search/songs?query=")
 
 # ----------------- API RACING CONFIGURATION -----------------
-# 1. Shruti API
-SHRUTI_API_URL = getenv("SHRUTI_API_URL", "https://api.shrutibots.in")
-SHRUTI_API_KEY = getenv("SHRUTI_API_KEY", "")
+# 1. Beta API Hub Gateway (Lily API Hub - Primary High-Speed Media API)
+BETA_API_URL = getenv("BETA_API_URL", "https://lily-api-hub-production.up.railway.app/v1")
+BETA_API_KEY = getenv("BETA_API_KEY", "beta_test_Kut1_pr7Xe2XpKsG3ShKcKFI-uFsB2Iw1lTMJ9w7Z1w")
 
-# 2. MusicSp API
-MusicSp_API_URL = getenv("MusicSp_API_URL", "https://apisparrow.site")
-MusicSp_API_KEY = getenv("MusicSp_API_KEY", "sparrowZoBvSEIl6zhvRL4VVn0yql7o")
-# ------------------------------------------------------------
+# 2. Shruti API (Secondary Fallback)
+API_URL = getenv("API_URL", "https://api.shrutibots.site")
+API_KEY = getenv("API_KEY", "")
 
-DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 18000))  # slightly increased song length limit
+# 3. Xbit API
+YTPROXY_URL = getenv("YTPROXY_URL", "https://tgapi.xbitcode.com")
+YT_API_KEY = getenv("YT_API_KEY", "")
 
-LOGGER_ID = _env_int("LOGGER_ID", 0)
-HEALTHCHECK_INTERVAL = _env_int("HEALTHCHECK_INTERVAL", 60)
-HEALTHCHECK_TIMEOUT = _env_int("HEALTHCHECK_TIMEOUT", 20)
-HEALTHCHECK_FAILURES = _env_int("HEALTHCHECK_FAILURES", 3)
+# 4. Worker API
+WORKER_FALLBACK_API_URL = getenv("WORKER_FALLBACK_API_URL", "https://youtubenewapi.skybotsdeveloper.workers.dev")
+WORKER_FALLBACK_API_KEY = getenv("WORKER_FALLBACK_API_KEY", "")
 
-STREAM_WATCHDOG_INTERVAL = _env_int("STREAM_WATCHDOG_INTERVAL", 30)
-STREAM_WATCHDOG_TIMEOUT = _env_int("STREAM_WATCHDOG_TIMEOUT", 180)
-ERROR_LOGGER_ID = _env_int("ERROR_LOGGER_ID", -1004392214389)
-LOGGER_2_ID = _env_int("LOGGER_2_ID", -1003255930328)
+# 5. Inflex API
+INFLEX_API_URL = getenv("INFLEX_API_URL", "https://teaminflex.xyz")
+INFLEX_API_KEY = getenv("INFLEX_API_KEY", "")
+
+
+
+DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 17000))
+
+LOGGER_ID = int(getenv("LOGGER_ID", "0"))
+# All uncaught handler/background errors are sent here. Override with
+# ERROR_LOGGER_ID in the environment when deploying a different log group.
+ERROR_LOGGER_ID = int(getenv("ERROR_LOGGER_ID", "-1004392214389"))
+LOGGER_2_ID = int(getenv("LOGGER_2_ID", "-1003255930328"))
 CLONE_LOGGER = LOGGER_ID
-CLONE_LOGGER_2 = _env_int("CLONE_LOGGER_2", -1003255930328) # ✅ Yahan naya Log Group 2 add kiya hai
+CLONE_LOGGER_2 = int(getenv("CLONE_LOGGER_2", str(LOGGER_2_ID)))  # new-clone log group
+# max number of clone bots this server accepts (default 1000)
+CLONE_LIMIT = int(getenv("CLONE_LIMIT", "1000"))
 
 OWNER_ID = int(getenv("OWNER_ID", "8418584090"))
 
@@ -72,14 +75,24 @@ HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "",
+    "https://github.com/Noty-Codder/NotyKavya",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
 GIT_TOKEN = getenv("GIT_TOKEN", "")
 
 SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/betabot_hub")
 SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/betabot_support")
-GITHUB = getenv("GITHUB", "https://t.me/sukoon_s")
+GITHUB = getenv("GITHUB", "https://t.me/betabot_hub")
+
+# ----------------- ROOHI STYLE UI -----------------
+# "Clone" button on the now-playing player (empty = opens the main bot)
+REPO_URL = getenv("REPO_URL", "")
+# premium emoji icons inside buttons (only works if the bot is allowed to use them)
+BUTTON_ICONS = getenv("BUTTON_ICONS", "False").lower() in ("true", "1", "yes", "on")
+# force users to join channel + group before /clone
+CLONE_FSUB = getenv("CLONE_FSUB", "True").lower() in ("true", "1", "yes", "on")
+FSUB_CHANNEL = getenv("FSUB_CHANNEL") or SUPPORT_CHANNEL
+FSUB_GROUP = getenv("FSUB_GROUP") or SUPPORT_CHAT
 
 AUTO_LEAVING_ASSISTANT = getenv("AUTO_LEAVING_ASSISTANT", "False")
 AUTO_LEAVE_ASSISTANT_TIME = int(getenv("ASSISTANT_LEAVE_TIME", "9000"))
@@ -90,35 +103,50 @@ SONG_DOWNLOAD_DURATION_LIMIT = int(getenv("SONG_DOWNLOAD_DURATION_LIMIT", "99999
 SPOTIFY_CLIENT_ID = getenv("SPOTIFY_CLIENT_ID", "")
 SPOTIFY_CLIENT_SECRET = getenv("SPOTIFY_CLIENT_SECRET", "")
 
-PLAYLIST_FETCH_LIMIT = int(getenv("PLAYLIST_FETCH_LIMIT", 50))
+PLAYLIST_FETCH_LIMIT = int(getenv("PLAYLIST_FETCH_LIMIT", 25))
+# personal playlists (/createplaylist ...)
+PLAYLIST_MAX_PER_USER = int(getenv("PLAYLIST_MAX_PER_USER", 20))   # playlists per user
+PLAYLIST_MAX_TRACKS = int(getenv("PLAYLIST_MAX_TRACKS", 100))      # tracks per playlist
 PLAYLIST_ID = -1003812209413
 
 TG_AUDIO_FILESIZE_LIMIT = int(getenv("TG_AUDIO_FILESIZE_LIMIT", "5242880000"))
 TG_VIDEO_FILESIZE_LIMIT = int(getenv("TG_VIDEO_FILESIZE_LIMIT", "5242880000"))
 
 # 🟢 4 ASSISTANT SESSIONS ADDED HERE
-STRING1 = _env_str("STRING_SESSION", "")
-STRING2 = _env_str("STRING_SESSION2", "")
-STRING3 = _env_str("STRING_SESSION3", "")
-STRING4 = _env_str("STRING_SESSION4", "")
+def _clean_session(name):
+    """Remove spaces / newlines / quotes from a pasted session string and restore '=' padding."""
+    val = "".join(str(getenv(name, "") or "").split()).strip("'\"")
+    if val and val.lower() != "none":
+        val += "=" * (-len(val) % 4)
+        return val
+    return ""
 
-# 🟢 START IMAGE & VIDEO (Updated URLs)
-START_IMG_URL = getenv("START_IMG_URL", "https://files.catbox.moe/keln25.jpg").split()
-START_VIDEO_URL = getenv("START_VIDEO_URL", "BAACAgQAAxkDAAEBm0hq33N1G1tujOlun6UoC3WCt1cWmQACYAsAAqhvvFI_wnum_Q_xKB4E")
 
-HELP_IMG_URL = getenv("HELP_IMG_URL", "https://files.catbox.moe/dk92ep.jpg").split()
-PING_IMG_URL = getenv("PING_IMG_URL", "https://files.catbox.moe/wktt8l.jpg").split()
+STRING1 = _clean_session("STRING_SESSION")
+STRING2 = _clean_session("STRING_SESSION2")
+STRING3 = _clean_session("STRING_SESSION3")
+STRING4 = _clean_session("STRING_SESSION4")
+
+_POSES_DIR = "MahiMusic/assets/poses"
+_POSE_ORIGINAL = f"{_POSES_DIR}/pose_original.jpg"
+_POSE_START = f"{_POSES_DIR}/pose_start.jpg"
+_POSE_HELP = f"{_POSES_DIR}/pose_help.jpg"
+_POSE_PING = f"{_POSES_DIR}/pose_ping.jpg"
+
+START_IMG_URL = getenv("START_IMG_URL", f"{_POSE_START} {_POSE_PING} {_POSE_HELP} {_POSE_ORIGINAL}").split()
+HELP_IMG_URL = getenv("HELP_IMG_URL", _POSE_HELP).split()
+PING_IMG_URL = getenv("PING_IMG_URL", _POSE_PING).split()
 
 PLAYLIST_IMG_URL = getenv("PLAYLIST_IMG_URL", "https://files.catbox.moe/6r97s4.jpg https://files.catbox.moe/huqcbp.jpg https://files.catbox.moe/gbx3h3.jpg https://files.catbox.moe/6f5azl.jpg").split()
-STATS_IMG_URL = getenv("STATS_IMG_URL", "https://files.catbox.moe/6r97s4.jpg")
+STATS_IMG_URL = getenv("STATS_IMG_URL", _POSE_ORIGINAL)
 TELEGRAM_AUDIO_URL = getenv("TELEGRAM_AUDIO_URL", "https://files.catbox.moe/6f5azl.jpg").split()
 TELEGRAM_VIDEO_URL = getenv("TELEGRAM_VIDEO_URL", "https://files.catbox.moe/6r97s4.jpg").split()
 STREAM_IMG_URL = getenv("STREAM_IMG_URL", "https://files.catbox.moe/6r97s4.jpg").split()
 SOUNCLOUD_IMG_URL = getenv("SOUNCLOUD_IMG_URL", "https://i.ibb.co/S4sPf3q8/soundcloud.jpg").split()
 YOUTUBE_IMG_URL = getenv("YOUTUBE_IMG_URL", "https://files.catbox.moe/6r97s4.jpg").split()
-SPOTIFY_ARTIST_IMG_URL = getenv("SPOTIFY_ARTIST_IMG_URL", "https://i.ibb.co/XZfMS8Db/spotify.jpg").split()
-SPOTIFY_ALBUM_IMG_URL = getenv("SPOTIFY_ALBUM_IMG_URL", "https://i.ibb.co/XZfMS8Db/spotify.jpg").split()
-SPOTIFY_PLAYLIST_IMG_URL = getenv("SPOTIFY_PLAYLIST_IMG_URL", "https://i.ibb.co/XZfMS8Db/spotify.jpg").split()
+SPOTIFY_ARTIST_IMG_URL = getenv("SPOTIFY_ARTIST_IMG_URL", "MahiMusic/assets/spotify.png").split()
+SPOTIFY_ALBUM_IMG_URL = getenv("SPOTIFY_ALBUM_IMG_URL", "MahiMusic/assets/spotify.png").split()
+SPOTIFY_PLAYLIST_IMG_URL = getenv("SPOTIFY_PLAYLIST_IMG_URL", "MahiMusic/assets/spotify.png").split()
 
 BANNED_USERS = filters.user()
 adminlist = {}
@@ -127,10 +155,8 @@ votemode = {}
 autoclean = []
 confirmer = {}
 
-
 def time_to_seconds(time):
     return sum(int(x) * 60**i for i, x in enumerate(reversed(str(time).split(":"))))
-
 
 DURATION_LIMIT = int(time_to_seconds(f"{DURATION_LIMIT_MIN}:00"))
 
@@ -140,14 +166,14 @@ if SUPPORT_CHANNEL and not re.match("(?:http|https)://", SUPPORT_CHANNEL):
 if SUPPORT_CHAT and not re.match("(?:http|https)://", SUPPORT_CHAT):
     raise SystemExit("[ERROR] - SUPPORT_CHAT url must start with https://")
 
-CMBOT = [
-    "💞", "🥂", "🔍", "🧪", "⚡️", "🔥", "🦋", "🎩", "🌈", "🍷",
+CMBOT = [ "💞", "🥂", "🔍", "🧪", "⚡️", "🔥", "🦋", "🎩", "🌈", "🍷",
     "🥃", "🥤", "🕊️", "💌", "🧨", "✨", "💥", "💯", "🌟", "⚡️",
     "❤️", "😍", "🥰", "😘", "😂", "🤣", "😱", "😡", "👏", "🙏",
     "🎉", "🎊", "🎶", "🎵", "🎧", "🎸", "🎹", "🥁", "🎺", "🎷",
     "🔥", "⚡️", "💫", "🌙", "☀️", "🌈", "❄️", "🌸", "🌺", "🌹",
-    "🦋", "🕊️", "🐍", "🐯", "🦁", "🐺", "🐉", "🦅", "🦄", "🐎",
-]
+    "🦋", "🕊️", "🐍", "🐯", "🦁", "🐺", "🐉", "🦅", "🦄", "🐎"
+
+    ]
 
 EFFECT_ID = [
     5046509860389126442,

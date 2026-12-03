@@ -8,7 +8,7 @@
     ─「 ᴅᴇᴩʟᴏʏ ᴏɴ ʜᴇʀᴏᴋᴜ 」─
 </h3>
 
-<p align="center"><a href="https://dashboard.heroku.com/new?template=https://github.com/THE-SHIV-OFFICIAL/mahiclone"> <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-yellow?style=for-the-badge&logo=heroku" width="220" height="38.45"/></a></p>
+<p align="center"><a href="https://dashboard.heroku.com/new?template=https://github.com/Noty-Codder/NotyKavya"> <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-yellow?style=for-the-badge&logo=heroku" width="220" height="38.45"/></a></p>
 
 ### Central error logger
 
@@ -22,14 +22,25 @@ The default error logger chat is `-1004392214389`. It can be changed through
 `ERROR_LOGGER_ID` in the deployment environment. Add every bot/assistant that
 must report errors to that chat and give it permission to send messages.
 
-The deployment runtime uses Python `3.12`, which is the safest baseline for
-Pyrogram/Kurigram, PyTgCalls and the native media dependencies on a VPS.
+### Stack
 
-Clone bots are restarted in bounded parallel batches instead of one-by-one.
-`CLONE_START_CONCURRENCY` defaults to `6`; `CLONE_START_TIMEOUT` and
-`ASSISTANT_START_TIMEOUT` prevent one unavailable bot or assistant from
-holding up the rest of the deployment. FloodWait clones retry in the
-background instead of blocking the complete restart.
+| Component | Version |
+|-----------|---------|
+| Python    | 3.11.3  |
+| Pyrogram (Kurigram) | 2.2.27 |
+| py-tgcalls | 3.0.0 |
+
+### New in this build
+
+- **Auto cleaner** - every 2h (`CLEAN_INTERVAL_HOURS`) thumbnails, finished downloads and speed files are deleted; a report is posted in the logger group. `/clean` runs it now. `log.txt` is rotated (max 1 MB).
+- **VC logger** - `/vclogger on|off`; VC start/end/invites + assistant join/leave go to the logger group.
+- **Equalizer OP** - 18 presets + volume with limiter (player: More -> 🎚).
+- **/tgm, /tgt** - media upload link / telegra.ph page.
+- Lighter install: removed unused opencv, six, ffmpeg-python, hachoir, youtube-search, telegraph.
+
+The package/module name is `MahiMusic` (start with `python3 -m MahiMusic`).
+
+`ASSISTANT_START_TIMEOUT` prevents one unavailable assistant from holding up startup.
 
 ### VPS deployment
 
@@ -41,21 +52,21 @@ locked Telegram client dependencies:
 cd /path/to/anjali-main
 sudo bash deploy/install-vps.sh
 nano .env
-.venv/bin/python -m SHIVMUSIC
+.venv/bin/python -m MahiMusic
 ```
 
 Fill at least `API_ID`, `API_HASH`, `BOT_TOKEN`, `LOGGER_ID`, `MONGO_DB_URI`,
 `OWNER_ID`, and `STRING_SESSION` in `.env`. Optional API/Spotify credentials
 are intentionally not bundled in the source anymore.
 
-For automatic restarts, copy `deploy/shivmusic.service.example` to
-`/etc/systemd/system/shivmusic.service`, replace the two placeholder paths and
+For automatic restarts, copy `deploy/mahimusic.service.example` to
+`/etc/systemd/system/mahimusic.service`, replace the two placeholder paths and
 the service user, then run:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now shivmusic
-sudo journalctl -u shivmusic -f
+sudo systemctl enable --now mahimusic
+sudo journalctl -u mahimusic -f
 ```
 
 If the bot was previously started by a `while true` shell loop, stop that old

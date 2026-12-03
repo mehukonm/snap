@@ -173,7 +173,7 @@ queue_6: "<blockquote><b>🕚 ਮਿਆਦ :</b> ਅਣਜਾਣ ਸਟ੍ਰੀ
 queue_7: "<blockquote>\n<b>ਪੂਰੀ ਕਤਾਰ ਸੂਚੀ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਹੇਠਾਂ ਬਟਨ 'ਤੇ ਕਲਿਕ ਕਰੋ।</b></blockquote>"
 queue_8: "<blockquote expandable><b>{0} ਪਲੇਅਰ</b>\n\n🎄 <b>ਸਟ੍ਰੀਮਿੰਗ :</b> {1}\n\n🔗 <b>ਸਟ੍ਰੀਮ ਕਿਸਮ :</b> {2}\n🥀 <b>ਬੇਨਤੀ ਕਰਤਾ :</b> {3}\n{4}</blockquote>"
 
-stream_1: "<blockquote><b>❖  ਸਟ੍ਰੀਮਿੰਗ ਸ਼ੁਰੂ  ❖</b></blockquote>\n<blockquote><b>❍ ਸਿਰਲੇਖ :</b> <a href={0}>{1}</a>\n<b>❍ ਮਿਆਦ :</b> {2} ਮਿੰਟ\u2063</blockquote>"
+stream_1: "<blockquote><b>❖  ਸਟ੍ਰੀਮਿੰਗ ਸ਼ੁਰੂ  ❖</b></blockquote>\n<blockquote><b>❍ ਸਿਰਲੇਖ :</b> <a href={0}>{1}</a>\n<b>❍ ਮਿਆਦ :</b> {2} ਮਿੰਟ\n<b>❍ ਦੁਆਰਾ ਬੇਨਤੀ :</b> {3}</blockquote>"
 stream_2: "<blockquote><b>❖  ਸਟ੍ਰੀਮਿੰਗ ਸ਼ੁਰੂ  ❖</b></blockquote>\n<blockquote><b>❍ ਸਟ੍ਰੀਮ ਕਿਸਮ :</b> ਲਾਈਵ ਸਟ੍ਰੀਮ [URL]\n<b>❍ ਦੁਆਰਾ ਬੇਨਤੀ :</b> {0}</blockquote>"
 
 CLOSE_BUTTON: "ਬੰਦ ਕਰੋ"
@@ -335,12 +335,12 @@ song_9: "<blockquote><b>YT-DL ਤੋਂ ਗਾਣਾ ਡਾਊਨਲੋਡ ਕ�
 song_10: "<blockquote><b>ਟੈਲੀਗ੍ਰਾਮ ਸਰਵਰ 'ਤੇ ਅੱਪਲੋਡ ਕਰਨ ਵਿੱਚ ਅਸਫਲ।</b></blockquote>"
 song_11: "<blockquote><b>ਅੱਪਲੋਡਿੰਗ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ ਬੇਬੀ</b>\n\nਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ...</blockquote>"
 
-BOT_DESC: "<blockquote><b>ਕੀ ਤੁਸੀਂ ਅਜਿਹਾ ਹੀ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ? ਇਸਨੂੰ ਹੁਣੇ ਕਲੋਨ ਕਰੋ! ✅</b>\n\nਸ਼ੁਰੂ ਕਰਨ ਲਈ : @clonymusicbot 'ਤੇ ਜਾਓ!\n\n - ਅੱਪਡੇਟ : @https://t.me/+Qzy2vnoy3g00OTE1\n - ਮਾਲਕ : @mvtyy</blockquote>"
 
+# ---- clone system strings ----
+BOT_DESC: "<blockquote><b>ਕੀ ਤੁਸੀਂ ਅਜਿਹਾ ਹੀ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ? ਇਸਨੂੰ ਹੁਣੇ ਕਲੋਨ ਕਰੋ! ✅</b>\n\nਸ਼ੁਰੂ ਕਰਨ ਲਈ : @clone_MUSICrobot 'ਤੇ ਜਾਓ!\n\n - ਅੱਪਡੇਟ : @betabot_hub\n - ਮਾਲਕ : @clone_MUSICrobot</blockquote>"
 C_B_1: "ਕਲੋਨ ਫੀਚਰ"
 C_B_2: "ਮਾਲਕ"
 C_B_3: "ਆਪਣਾ ਬੋਟ ਬਣਾਓ"
-
 C_B_H_0: "<blockquote><b>ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਇੱਕ ਬੋਟ ਕਲੋਨ ਕਰ ਰੱਖਿਆ ਹੈ!</b></blockquote>"
 C_B_H_1: "<blockquote><b>BotFather ਤੋਂ /clone ਕਮਾਂਡ ਤੋਂ ਬਾਅਦ ਬੋਟ ਟੋਕਨ ਪ੍ਰਦਾਨ ਕਰੋ।</b>\n\n<b>ਉਦਾਹਰਣ :</b> <code>/clone bot token paste here</code></blockquote>"
 C_B_H_2: "<blockquote><b>ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ ਜਦੋਂ ਤੱਕ ਮੈਂ ਬੋਟ ਟੋਕਨ ਪ੍ਰੋਸੈਸ ਕਰਦਾ ਹਾਂ।</b></blockquote>"
@@ -348,7 +348,7 @@ C_B_H_3: "<blockquote><b>ਤੁਸੀਂ ਇੱਕ ਅਮਾਨਯੋਗ ਬੋ�
 C_B_H_4: "<blockquote><b>ਹੁਣ ਬਹੁਤ ਸਾਰੇ ਕਲੋਨ ਪ੍ਰੋਸੈਸ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ 10 ਮਿੰਟ ਉਡੀਕ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</b></blockquote>"
 C_B_H_5: "<blockquote><b>ਕਲੋਨਿੰਗ ਪ੍ਰਕਿਰਿਆ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬੋਟ ਸ਼ੁਰੂ ਹੋਣ ਤੱਕ ਉਡੀਕ ਕਰੋ।</b></blockquote>"
 C_B_H_6: "<blockquote><b>ਬੋਟ @{0} ਨੂੰ ਸਫਲਤਾਪੂਰਕ ਕਲੋਨ ਅਤੇ ਸਟਾਰਟ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ ✅।</b>\n<b>ਕਲੋਨ ਹਟਾਉਣ ਲਈ :</b> <code>/rmbot</code></blockquote>"
-C_B_H_7: "<blockquote>⚠️ <b>ਗਲਤੀ :</b>\n\n<code>{e}</code>\n\n<b>ਕਿਰਪਾ ਕਰਕੇ ਸਹਾਇਤਾ ਲਈ ਇਸ ਸੰਦੇਸ਼ ਨੂੰ @mvtyy ਨੂੰ ਫਾਰਵਰਡ ਕਰੋ।</b></blockquote>"
+C_B_H_7: "<blockquote>⚠️ <b>ਗਲਤੀ :</b>\n\n<code>{e}</code>\n\n<b>ਕਿਰਪਾ ਕਰਕੇ ਸਹਾਇਤਾ ਲਈ ਇਸ ਸੰਦੇਸ਼ ਨੂੰ @betabot_support ਨੂੰ ਫਾਰਵਰਡ ਕਰੋ।</b></blockquote>"
 C_B_H_8: "<blockquote><b>/rmbot ਕਮਾਂਡ ਤੋਂ ਬਾਅਦ ਬੋਟ ਟੋਕਨ / ਉਪਭੋਗਤਾ ਨਾਮ ਪ੍ਰਦਾਨ ਕਰੋ</b>\n\n<b>ਉਦਾਹਰਣ :</b> <code>/rmbot bot_token/username</code></blockquote>"
 C_B_H_9: "<blockquote><b>ਬੋਟ ਜਾਣਕਾਰੀ ਚੈੱਕ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ... ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ!</b></blockquote>"
 C_B_H_10: "<blockquote><b>🤖 ਤੁਹਾਡਾ ਕਲੋਨ ਬੋਟ ਮੇਰੇ ਸਰਵਰ ਤੋਂ ਡਿਸਕਨੈਕਟ ਹੋ ਗਿਆ ਹੈ ☠️</b>\n<b>ਕਲੋਨ ਕਰਨ ਲਈ : /clone</b></blockquote>"
@@ -358,24 +358,18 @@ C_B_H_13: "<blockquote><b>ਹੁਣ ਤੱਕ ਕੋਈ ਬੋਟ ਕਲੋਨ �
 C_B_H_14: "<blockquote><b>ਸਾਰੇ ਕਲੋਨ ਬੋਟ ਹਟਾਏ ਜਾ ਰਹੇ ਹਨ...</b></blockquote>"
 C_B_H_15: "<blockquote><b>ਸਾਰੇ ਕਲੋਨ ਬੋਟ ਸਫਲਤਾਪੂਰਕ ਹਟਾ ਦਿੱਤੇ ਗਏ।</b></blockquote>"
 C_B_H_16: "<blockquote><b>ਤੁਸੀਂ ਹੁਣ ਤੱਕ ਕੋਈ ਬੋਟ ਕਲੋਨ ਨਹੀਂ ਕੀਤਾ ਹੈ।</b></blockquote>"
-
-c_start_2: "<blockquote expandable><b>ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {0},</b>\n<b>ਮੈਂ {1} ਹਾਂ,</b>\n\n<b>[{2}]({3}) ਦਾ ਇੱਕ ਕਲੋਨ ਸੰਸਕਰਣ!</b>\n<b>ਜੇਕਰ ਤੁਸੀਂ ਆਪਣਾ ਖੁਦ ਦਾ ਕਲੋਨ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ, ਤਾਂ [{4}]({5}) 'ਤੇ ਜਾਓ ਅਤੇ /clone ਕਮਾਂਡ ਦੀ ਵਰਤੋਂ ਕਰੋ!</b>\n\n┏━━━━━━━━━━━━━━━━━⧫\n┠ ◆ <b>ਡਿਵੈਲਪਰ :</b> [𝚴 𝐎 𝐁 𝚰 𝐓 𝚲](https://t.me/mvtyy)\n┠ ◆ <b>ਅੱਪਡੇਟ :</b> [ਇੱਥੇ ਕਲਿਕ ਕਰੋ]({6})\n┠ ◆ <b>ਸਹਾਇਤਾ :</b> [ਇੱਥੇ ਕਲਿਕ ਕਰੋ]({7})\n┗━━━━━━━━━━━━━━━━━⧫\n\n<b>๏ ਮੇਰੇ ਮੋਡਿਊਲਾਂ ਅਤੇ ਕਮਾਂਡਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਮਦਦ ਬਟਨ 'ਤੇ ਕਲਿਕ ਕਰੋ।</b>\n\n<b>“ਆਪਣਾ ਖੁਦ ਦਾ ਪਰਸਨਲਾਈਜ਼ਡ ਮਿਊਜ਼ਿਕ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ? ਵੇਰਵਿਆਂ ਲਈ [ਡਿਵੈਲਪਰ](https://t.me/mvtyy) ਨਾਲ ਸੰਪਰਕ ਕਰੋ!”</b></blockquote>"
-
-c_brod_1: "<blockquote><b>» ਤੁਹਾਡੇ ਬੋਟ ਨੂੰ</b> <code>/broadcast</code> <b>ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਪ੍ਰੀਮੀਅਮ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਦੀ ਲੋੜ ਹੈ।</b>\n\n <b>[ਨੋਬਿਤਾ ਸਪੋਰਟ]({0}) ਨਾਲ ਜੁੜੋ ਜਾਂ ਵੇਰਵਿਆਂ ਲਈ @mvtyy ਨੂੰ DM ਕਰੋ ਅਤੇ ਸ਼ੁਰੂ ਕਰੋ!</b></blockquote>"
-
-NOT_C_OWNER: "<blockquote><b>» ਤੁਸੀਂ ਇਸ ਕਮਾਂਡ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਅਧਿਕਾਰਤ ਨਹੀਂ ਹੋ।</b>\n\n <b>[ਨੋਬਿਤਾ ਸਪੋਰਟ]({0}) ਨਾਲ ਜੁੜੋ ਜਾਂ ਵੇਰਵਿਆਂ ਲਈ @mvtyy ਨੂੰ DM ਕਰੋ!</b></blockquote>"
-
+c_start_2: "<blockquote expandable><b>ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {0},</b>\n<b>ਮੈਂ {1} ਹਾਂ,</b>\n\n<b>[{2}]({3}) ਦਾ ਇੱਕ ਕਲੋਨ ਸੰਸਕਰਣ!</b>\n<b>ਜੇਕਰ ਤੁਸੀਂ ਆਪਣਾ ਖੁਦ ਦਾ ਕਲੋਨ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ, ਤਾਂ [{4}]({5}) 'ਤੇ ਜਾਓ ਅਤੇ /clone ਕਮਾਂਡ ਦੀ ਵਰਤੋਂ ਕਰੋ!</b>\n\n┏━━━━━━━━━━━━━━━━━⧫\n┠ ◆ <b>ਡਿਵੈਲਪਰ :</b> [𝚴 𝐎 𝐁 𝚰 𝐓 𝚲](https://t.me/clone_MUSICrobot)\n┠ ◆ <b>ਅੱਪਡੇਟ :</b> [ਇੱਥੇ ਕਲਿਕ ਕਰੋ]({6})\n┠ ◆ <b>ਸਹਾਇਤਾ :</b> [ਇੱਥੇ ਕਲਿਕ ਕਰੋ]({7})\n┗━━━━━━━━━━━━━━━━━⧫\n\n<b>๏ ਮੇਰੇ ਮੋਡਿਊਲਾਂ ਅਤੇ ਕਮਾਂਡਾਂ ਬਾਰੇ ਜਾਣਕਾਰੀ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਮਦਦ ਬਟਨ 'ਤੇ ਕਲਿਕ ਕਰੋ।</b>\n\n<b>“ਆਪਣਾ ਖੁਦ ਦਾ ਪਰਸਨਲਾਈਜ਼ਡ ਮਿਊਜ਼ਿਕ ਬੋਟ ਚਾਹੁੰਦੇ ਹੋ? ਵੇਰਵਿਆਂ ਲਈ [ਡਿਵੈਲਪਰ](https://t.me/clone_MUSICrobot) ਨਾਲ ਸੰਪਰਕ ਕਰੋ!”</b></blockquote>"
+c_brod_1: "<blockquote><b>» ਤੁਹਾਡੇ ਬੋਟ ਨੂੰ</b> <code>/broadcast</code> <b>ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਪ੍ਰੀਮੀਅਮ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਦੀ ਲੋੜ ਹੈ।</b>\n\n <b>[ਨੋਬਿਤਾ ਸਪੋਰਟ]({0}) ਨਾਲ ਜੁੜੋ ਜਾਂ ਵੇਰਵਿਆਂ ਲਈ @betabot_support ਨੂੰ DM ਕਰੋ ਅਤੇ ਸ਼ੁਰੂ ਕਰੋ!</b></blockquote>"
+NOT_C_OWNER: "<blockquote><b>» ਤੁਸੀਂ ਇਸ ਕਮਾਂਡ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਅਧਿਕਾਰਤ ਨਹੀਂ ਹੋ।</b>\n\n <b>[ਨੋਬਿਤਾ ਸਪੋਰਟ]({0}) ਨਾਲ ਜੁੜੋ ਜਾਂ ਵੇਰਵਿਆਂ ਲਈ @betabot_support ਨੂੰ DM ਕਰੋ!</b></blockquote>"
 C_B_P_1: "<blockquote><b>ਬੋਟ ਆਈਡੀ ਨਹੀਂ ਮਿਲੀ!</b></blockquote>"
 C_B_P_2: "<blockquote><b>ਪ੍ਰੀਮੀਅਮ ਨਹੀਂ ਮਿਲਿਆ!</b></blockquote>"
 C_B_P_3: "Test"
 C_B_P_4: "Test"
 C_B_P_5: "Test"
-
 C_P_I_1: "<blockquote><b>ਵਰਤੋਂ :</b> <code>/setsupport <chat_username></code>\n\n<b>ਨੋਟ :</b> ਚੈਟ ਉਪਭੋਗਤਾ ਨਾਮ ਵਿੱਚ <code>@</code> ਚਿੰਨ੍ਹ ਸ਼ਾਮਲ ਨਾ ਕਰੋ।</blockquote>"
 C_P_I_2: "<blockquote><b>ਵਰਤੋਂ :</b> <code>/setchannel <channel_username></code>\n\n<b>ਨੋਟ :</b> ਚੈਨਲ ਉਪਭੋਗਤਾ ਨਾਮ ਵਿੱਚ <code>@</code> ਚਿੰਨ੍ਹ ਸ਼ਾਮਲ ਨਾ ਕਰੋ।</blockquote>"
 C_P_I_3: "<blockquote><b>ਸਹਾਇਤਾ ਚੈਟ ਸਫਲਤਾਪੂਰਕ ਸੈੱਟ ਕੀਤੀ ਗਈ :</b> @{0}</blockquote>"
 C_P_I_4: "<blockquote><b>ਸਹਾਇਤਾ ਚੈਨਲ ਸਫਲਤਾਪੂਰਕ ਸੈੱਟ ਕੀਤਾ ਗਿਆ :</b> @{0}</blockquote>"
 C_P_I_5: "<blockquote><b>ਸਹਾਇਤਾ ਚੈਟ ਅੱਪਡੇਟ ਕਰਨ ਵਿੱਚ ਅਸਫਲ।</b></blockquote>"
 C_P_I_6: "<blockquote><b>ਸਹਾਇਤਾ ਚੈਨਲ ਅੱਪਡੇਟ ਕਰਨ ਵਿੱਚ ਅਸਫਲ।</b></blockquote>"
-
-NO_CLONE_MSG: "<blockquote><b>ਆਪਣਾ ਖੁਦ ਦਾ ਬੋਟ ਕਲੋਨ ਬਣਾਉਣ ਲਈ, ਅਸਲ ਬੋਟ @clonymusicbot ਦੀ ਵਰਤੋਂ ਕਰੋ। ਬਸ ਉੱਥੇ ਜਾਓ ਅਤੇ ਕਲੋਨਿੰਗ ਸ਼ੁਰੂ ਕਰੋ!</b></blockquote>"
+NO_CLONE_MSG: "<blockquote><b>ਆਪਣਾ ਖੁਦ ਦਾ ਬੋਟ ਕਲੋਨ ਬਣਾਉਣ ਲਈ, ਅਸਲ ਬੋਟ @clone_MUSICrobot ਦੀ ਵਰਤੋਂ ਕਰੋ। ਬਸ ਉੱਥੇ ਜਾਓ ਅਤੇ ਕਲੋਨਿੰਗ ਸ਼ੁਰੂ ਕਰੋ!</b></blockquote>"

@@ -1,42 +1,54 @@
-from pyrogram.types import InlineKeyboardButton
-from enum import Enum
+"""Coloured inline buttons.
 
-# Button ke styles
-class ButtonStyle(Enum):
-    SUCCESS = "success"
-    PRIMARY = "primary"
-    DANGER = "danger"
-    SECONDARY = "secondary" # ✅ Error fixed: Added SECONDARY
-    INFO = "info"           # ✅ Added for future use
+Old code used its own Enum here, which kurigram silently ignored (all buttons
+came out without colour). ButtonStyle now maps to pyrogram's real enum.
+"""
+from ftmgram.enums import ButtonStyle as _BS
+from ftmgram.types import InlineKeyboardButton
 
-def styled_button(
-    text: str, 
-    callback_data: str = None, 
-    url: str = None, 
-    user_id: int = None, 
-    style: ButtonStyle = ButtonStyle.PRIMARY,
-    **kwargs
-):
-    """
-    Styled Button: Yeh function style aur extra arguments 
-    (jaise icon_custom_emoji_id) ko support karta hai.
-    """
-    
-    # Base arguments setup
+import config
+
+
+class ButtonStyle:
+    DEFAULT = _BS.DEFAULT
+    PRIMARY = _BS.PRIMARY      # blue
+    SUCCESS = _BS.SUCCESS      # green
+    DANGER = _BS.DANGER        # red
+    # old aliases kept so nothing breaks
+    SECONDARY = _BS.PRIMARY
+    INFO = _BS.PRIMARY
+    TRANSPARENT = _BS.DEFAULT
+
+
+def styled_button(text: str, callback_data: str = None, url: str = None,
+                  user_id: int = None, style=ButtonStyle.PRIMARY, **kwargs):
     params = {"text": text}
-    
-    # Callback, URL ya User ID handle karein
     if url:
         params["url"] = url
     elif user_id:
         params["user_id"] = user_id
-    elif callback_data:
-        params["callback_data"] = callback_data
     else:
-        params["callback_data"] = "none"
-        
-    # Style aur extra arguments add karein (Emoji, etc.)
-    params["style"] = style.value
+        params["callback_data"] = callback_data or "none"
+    if isinstance(style, str):
+        style = getattr(_BS, style.upper(), _BS.PRIMARY)
+    params["style"] = style
+    icon = kwargs.pop("icon_custom_emoji_id", None)
+    if icon and getattr(config, "BUTTON_ICONS", False):
+        params["icon_custom_emoji_id"] = str(icon)
     params.update(kwargs)
-    
     return InlineKeyboardButton(**params)
+
+
+class RandomStyleMap(dict):
+    """style_map[n] -> a fresh random colour on every access (Roohi look)."""
+
+    def __init__(self, styles=None):
+        super().__init__()
+        self.styles = list(styles or (_BS.PRIMARY, _BS.SUCCESS, _BS.DANGER))
+
+    def __getitem__(self, key):
+        import random
+        return random.choice(self.styles)
+
+    def get(self, key, default=None):
+        return self[key]
