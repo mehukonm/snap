@@ -54,73 +54,88 @@ async def add_ping_content(bot_id, key, value):
 # /ping COMMAND
 # =====================================================================
 
+async def _safe_edit(msg, text, markup):
+    """Never fails silently: rich+button -> plain+button -> plain -> fresh message."""
+    import re
+    from pyrogram import enums
+    plain = re.sub(r"<[^>]+>", "", text)
+    is_media = bool(getattr(msg, "photo", None) or getattr(msg, "video", None) or getattr(msg, "animation", None))
+    for body, mk, pm in ((text, markup, None),
+                         (plain, markup, enums.ParseMode.DISABLED),
+                         (plain, None, enums.ParseMode.DISABLED)):
+        try:
+            kw = {"reply_markup": mk}
+            if pm is not None:
+                kw["parse_mode"] = pm
+            if is_media:
+                await msg.edit_caption(caption=body, **kw)
+            else:
+                await msg.edit_text(body, **kw)
+            return
+        except Exception as e:
+            if "MESSAGE_NOT_MODIFIED" in str(e):
+                return
+            print(f"[CLONE PING] edit failed ({type(e).__name__}): {e}")
+    try:
+        await msg.delete()
+    except Exception:
+        pass
+    try:
+        await msg.chat.send_message(plain, reply_markup=markup, parse_mode=enums.ParseMode.DISABLED)
+    except Exception as e:
+        print(f"[CLONE PING] could not send result: {e}")
+
+
 @Client.on_message(filters.command("ping") & ~BANNED_USERS)
 async def ping_clone(client: Client, message: Message):
     bot = await client.get_me()
     bot_id = bot.id
 
-    # Fetch Support Chat
+    # Support link (the old code built "https://t.me/No support chat set." when the
+    # owner had not set one -> invalid button URL -> the edit failed silently)
     try:
-        C_BOT_SUPPORT_CHAT = await get_cloned_support_chat(bot_id)
-        if C_BOT_SUPPORT_CHAT:
-            C_SUPPORT_CHAT = f"https://t.me/{C_BOT_SUPPORT_CHAT}" if "t.me" not in C_BOT_SUPPORT_CHAT else C_BOT_SUPPORT_CHAT
-        else:
-            C_SUPPORT_CHAT = SUPPORT_CHAT
-    except:
+        from MahiMusic.utils.roohi import tg_link
+        C_SUPPORT_CHAT = tg_link(await get_cloned_support_chat(bot_id))
+    except Exception:
         C_SUPPORT_CHAT = SUPPORT_CHAT
 
     # Fetch Custom Media (Raw Data)
     raw_ping_video = await get_ping_video(bot_id)
     raw_ping_img = await get_ping_image(bot_id)
-    
-    # ✅ RANDOM SELECTION LOGIC
-    ping_video = None
-    if raw_ping_video:
-        if "|||" in raw_ping_video:
-            ping_video = random.choice(raw_ping_video.split("|||"))
-        else:
-            ping_video = raw_ping_video
 
-    ping_img = None
-    if raw_ping_img:
-        if "|||" in raw_ping_img:
-            ping_img = random.choice(raw_ping_img.split("|||"))
-        else:
-            ping_img = raw_ping_img
-    
+    ping_video = random.choice(raw_ping_video.split("|||")) if raw_ping_video else None
+    ping_img = random.choice(raw_ping_img.split("|||")) if raw_ping_img else None
+
     start = datetime.now()
     caption_text = f"{bot.mention} is pinging..."
-    
     hmm = None
-    
-    # 1. PRIORITY: VIDEO
+
+    # 1. VIDEO  2. CUSTOM IMAGE  3. DEFAULT IMAGE  4. TEXT   (no spoiler / blur)
     if ping_video:
         try:
-            hmm = await message.reply_video(video=ping_video, caption=caption_text, has_spoiler=True)
-        except Exception:
-            pass 
-
-    # 2. PRIORITY: CUSTOM IMAGE
+            hmm = await message.reply_video(video=ping_video, caption=caption_text)
+        except Exception as e:
+            print(f"[CLONE PING] video failed: {e}")
     if not hmm and ping_img:
         try:
-            hmm = await message.reply_photo(photo=ping_img, caption=caption_text, has_spoiler=True)
-        except Exception:
-            pass
-
-    # 3. PRIORITY: DEFAULT RANDOM IMAGE
+            hmm = await message.reply_photo(photo=ping_img, caption=caption_text)
+        except Exception as e:
+            print(f"[CLONE PING] custom image failed: {e}")
     if not hmm:
         try:
-            hmm = await message.reply_photo(photo=get_random_ping_img(), caption=caption_text, has_spoiler=True)
-        except Exception:
-            # Fallback to Text
+            hmm = await message.reply_photo(photo=get_random_ping_img(), caption=caption_text)
+        except Exception as e:
+            print(f"[CLONE PING] default image failed: {e}")
             hmm = await message.reply_text(caption_text)
 
-    # 🚀 FIXED: Non-blocking stats calculation
     upt = int(time.time() - _boot_)
-    cpu = psutil.cpu_percent(interval=None) # Interval 'None' ensures it doesn't freeze the bot
+    cpu = psutil.cpu_percent(interval=None)
     mem = psutil.virtual_memory().percent
-    disk = psutil.disk_usage("/").percent
-    resp = (datetime.now() - start).microseconds / 1000
+    try:
+        disk = psutil.disk_usage("/").percent
+    except Exception:
+        disk = "N/A"
+    resp = round((datetime.now() - start).total_seconds() * 1000, 2)
     uptime = get_readable_time(upt)
 
     stats_text = (
@@ -131,26 +146,8 @@ async def ping_clone(client: Client, message: Message):
         f"๏ Cpu: {cpu}%\n"
         f"๏ Disk: {disk}%"
     )
-
-    markup = InlineKeyboardMarkup(
-        [[InlineKeyboardButton("Support", url=C_SUPPORT_CHAT)]]
-    )
-
-    # 🚀 FIXED: Zero Crash Edit Logic
-    try:
-        if hmm.photo or hmm.video or hmm.animation:
-            await hmm.edit_caption(
-                caption=stats_text,
-                reply_markup=markup,
-            )
-        else:
-            await hmm.edit_text(
-                text=stats_text,
-                reply_markup=markup,
-            )
-    except Exception:
-        # User ne message delete kiya toh ignore karega
-        pass
+    markup = InlineKeyboardMarkup([[InlineKeyboardButton("Support", url=C_SUPPORT_CHAT)]])
+    await _safe_edit(hmm, stats_text, markup)
 
 
 # =====================================================================
