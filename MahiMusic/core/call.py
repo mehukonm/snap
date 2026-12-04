@@ -560,22 +560,29 @@ class Call:
                 except: pass
             return False
 
-        track = await fetch_autoplay_track(chat_id, seed_title, seed_vidid)
-        if not track:
-            return await _fail()
-
         try:
             language = await get_lang(chat_id)
             _ = get_string(language)
-        except:
+        except Exception:
             _ = get_string("en")
 
-        try:
-            file_path, direct = await YouTube.download(track["vidid"], None, videoid=True)
-        except Exception:
-            return await _fail()
-
-        if not file_path:
+        # Try up to 3 different candidates (a failed download used to end autoplay
+        # and the bot left the call even though autoplay was ON).
+        track, file_path, direct = None, None, False
+        for _attempt in range(3):
+            cand = await fetch_autoplay_track(chat_id, seed_title, seed_vidid)
+            if not cand:
+                break
+            try:
+                fp, dr = await YouTube.download(cand["vidid"], None, videoid=True)
+            except Exception as e:
+                LOGGER(__name__).warning(f"Autoplay download failed ({cand.get('vidid')}): {e}")
+                fp, dr = None, False
+            if fp:
+                track, file_path, direct = cand, fp, dr
+                break
+            remember_played(chat_id, cand["vidid"])      # never pick this one again
+        if not track or not file_path:
             return await _fail()
 
         remember_played(chat_id, track["vidid"])
@@ -624,35 +631,50 @@ class Call:
         return True
 
     async def _autoplay_card(self, chat_client, chat_id, original_chat_id, track, title, duration_min, is_clone, bot_username, _):
+        """Send the now-playing card of an autoplay track. Never silent: retries once
+        and falls back to a plain text message, errors are printed with a traceback."""
+        import traceback
         try:
+            img = None
             try:
-                img = await asyncio.wait_for(get_thumb(track["vidid"], 0, chat_client), timeout=15)
-            except Exception:
-                img = None
+                img = await asyncio.wait_for(get_thumb(track["vidid"], 0, chat_client), timeout=30)
+            except Exception as e:
+                LOGGER(__name__).warning(f"Autoplay thumbnail failed: {e}")
             img = img or track.get("thumb") or get_random_img(config.PLAYLIST_IMG_URL)
 
             if is_clone:
                 button = panel_markup_clone(_, track["vidid"], chat_id, premium=await client_premium(chat_client))
             else:
                 button = stream_markup(_, chat_id)
+            markup = InlineKeyboardMarkup(button)
 
-            run = await send_card(chat_client, 
-                chat_id=original_chat_id,
-                photo=img,
-                caption=_["stream_1"].format(
-                    f"https://t.me/{bot_username}?start=info_{track['vidid']}",
-                    title[:23],
-                    duration_min,
-                    "ᴀᴜᴛᴏᴘʟᴀʏ 🎧",
-                    video=False,
-                ),
-                reply_markup=InlineKeyboardMarkup(button),
+            caption = _["stream_1"].format(
+                f"https://t.me/{bot_username}?start=info_{track['vidid']}",
+                title[:23],
+                duration_min,
+                "ᴀᴜᴛᴏᴘʟᴀʏ 🎧",
+                video=False,
             )
-            if db.get(chat_id) and db[chat_id][0].get("vidid") == track["vidid"]:
+
+            run = None
+            for attempt in range(2):
+                try:
+                    run = await send_card(chat_client, chat_id=original_chat_id, photo=img,
+                                          caption=caption, reply_markup=markup)
+                    if run:
+                        break
+                except Exception as e:
+                    LOGGER(__name__).error(f"Autoplay card attempt {attempt + 1} failed: {e}")
+                    await asyncio.sleep(1.5)
+            if not run:
+                run = await chat_client.send_message(original_chat_id, caption, reply_markup=markup,
+                                                     disable_web_page_preview=True)
+
+            if run and db.get(chat_id) and db[chat_id][0].get("vidid") == track["vidid"]:
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
         except Exception as e:
-            LOGGER(__name__).error(f"Autoplay Send Photo Error: {e}")
+            LOGGER(__name__).error(f"Autoplay card error: {e}\n{traceback.format_exc()}")
 
     async def join_call(self, chat_id: int, original_chat_id: int, link, video: Union[bool, str] = None, image: Union[bool, str] = None, userbot=None):
         assistant_to_join = None
