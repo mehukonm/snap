@@ -178,7 +178,9 @@ async def auto_group_logger(client: Client, message: ChatMemberUpdated):
 
         # Main Bot vs Clone Bot Check
         is_clone = False if bot.id == app.id else True
-        target_logger = LOGGER_2_ID if is_clone else LOGGER_ID
+        if is_clone:
+            return   # clone bots: no add / remove group logs
+        target_logger = LOGGER_ID
         
         if not target_logger:
             return
