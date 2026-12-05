@@ -10,7 +10,7 @@ numpy>=2.1.0,<3
 pytz
 pillow>=10.4.0,<12
 psutil
-py-tgcalls==3.0.0
+py-tgcalls==3.0.1
 python-dotenv
 py-yt-search
 pyyaml
