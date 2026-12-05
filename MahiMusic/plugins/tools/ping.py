@@ -5,7 +5,7 @@ from ftmgram import enums, filters
 from ftmgram.types import Message
 
 from MahiMusic import LOGGER, app
-from MahiMusic.core.call import FTMMUSIC
+from MahiMusic.core.call import MahiMusic
 from MahiMusic.utils import bot_sys_stats
 from IstkharMusic.utils.decorators.language import language
 from MahiMusic.utils.inline import supp_markup
@@ -28,7 +28,7 @@ async def ping_com(client, message: Message, _):
     )
 
     try:
-        pytgping = await FTMMUSIC.ping()
+        pytgping = await MahiMusic.ping()
     except Exception:
         pytgping = 0.0
 
