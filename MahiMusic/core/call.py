@@ -1055,8 +1055,6 @@ class Call:
                     "Failed to stop one PyTgCalls assistant", exc_info=True
                 )
         self._started_calls.clear()
-
-MAHIMUSIC = Call()
-
-# Clone plugins (cplugin) import the main call-manager under its old name
-ROOHI = MAHIMUSIC
+MahiMusic = Call()
+MAHIMUSIC = MahiMusic
+ROOHI = MahiMusic
