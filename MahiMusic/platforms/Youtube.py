@@ -15,7 +15,11 @@ from youtubesearchpython.__future__ import VideosSearch, Playlist
 DOWNLOAD_DIR = "downloads"
 LOGGER = logging.getLogger("MahiMusic")
 
-# 🔵 Ritesh API
+# 🟣 Shruti API (Primary)
+SHRUTI_API_URL = os.environ.get("SHRUTI_API_URL", "https://api.shrutibots.in")
+SHRUTI_API_KEY = os.environ.get("SHRUTI_API_KEY", "ShrutiBots8bZI7d9QPrIxVs4dlcvH")
+
+# 🔵 Ritesh API (Secondary)
 API_URL = os.environ.get("RITESH_API_URL", "https://yt.riteshyt.in")
 API_KEY = os.environ.get("RITESH_API_KEY", "riteshpermanent_6e2e564b3b37175d82acfce7")
 
@@ -138,18 +142,24 @@ async def ytdlp_download(video_id: str, download_type: str, title: str = None) -
         return None
 
 async def _download_chain(video_id: str, kind: str, title: str = None) -> str:
-    # 1. Ritesh API
+    # 1. Shruti API (Primary)
+    r = await external_api_download(SHRUTI_API_URL, SHRUTI_API_KEY, video_id, kind, title, "Shruti")
+    if r:
+        return r
+
+    # 2. Ritesh API (Secondary)
+    LOGGER.warning(f"🔴 Shruti API failed for '{title}'. Trying Ritesh API...")
     r = await external_api_download(API_URL, API_KEY, video_id, kind, title, "Ritesh")
     if r:
         return r
 
-    # 2. Direct yt-dlp fallback
-    LOGGER.warning(f"🔴 Ritesh API failed for '{title}'. Trying yt-dlp directly...")
+    # 3. Direct yt-dlp fallback
+    LOGGER.warning(f"🔴 Shruti & Ritesh APIs failed for '{title}'. Trying yt-dlp directly...")
     r = await ytdlp_download(video_id, kind, title)
     if r:
         return r
 
-    LOGGER.error(f"🔴 Ritesh API and yt-dlp both failed to download '{title}'.")
+    LOGGER.error(f"🔴 Shruti API, Ritesh API and yt-dlp all failed to download '{title}'.")
     return None
 
 async def download_song(link: str, title: str = None) -> str:
@@ -192,7 +202,6 @@ def _yt_cookie_opts():
         return {"cookiefile": cf} if cf else {}
     except Exception:
         return {}
-
 class YouTubeAPI:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
