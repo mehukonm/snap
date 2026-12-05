@@ -7,7 +7,7 @@ from ftmgram.types import Message
 from MahiMusic import LOGGER, app
 from MahiMusic.core.call import MahiMusic
 from MahiMusic.utils import bot_sys_stats
-from IstkharMusic.utils.decorators.language import language
+from MahiMusic.utils.decorators.language import language
 from MahiMusic.utils.inline import supp_markup
 from config import BANNED_USERS, PING_IMG_URL
 
