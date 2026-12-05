@@ -22,7 +22,7 @@ from MahiMusic.utils.database.clonedb import (
     get_clonebot_owner,
 )
 from config import API_ID, API_HASH
-from RoohiClone.error_logger import ErrorLoggingClient
+from MahiMusic.error_logger import ErrorLoggingClient
 
 # Global Flag
 IS_CBROADCASTING = False
