@@ -13,9 +13,9 @@ from pyrogram.errors import (
     MessageNotModified,
 )
 
-from RoohiClone import app
-from RoohiClone.misc import SUDOERS
-from RoohiClone.utils.database.clonedb import (
+from MahiMusic import app
+from MahiMusic.misc import SUDOERS
+from MahiMusic.utils.database.clonedb import (
     get_all_clones,
     get_served_chats_clone,
     get_served_users_clone,
